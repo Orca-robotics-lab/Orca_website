@@ -308,6 +308,8 @@
 .pdp__main-img{aspect-ratio:4/5}.pdp__main-img img{object-fit:cover;padding:0}.pdp__date{display:flex;flex-direction:column;gap:4px}.pdp__date-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-primary)}.pdp__date-val{font-family:var(--font-body);font-weight:700;font-size:24px;color:var(--text-primary)}.pdp__date-sub{font-size:14px;color:var(--text-primary)}.pdp__book{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border-radius:10px;background:var(--text-primary);color:#fff;text-decoration:none;font-family:var(--font-body);font-weight:600;font-size:15px;transition:background .18s}.pdp__book:hover{background:var(--accent);color:#fff}.pdp__note{font-size:13px;color:var(--text-secondary);line-height:1.5;margin:0}.terms-list{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:12px;font-size:14px;line-height:1.65;color:var(--text-secondary)}.terms-list strong{color:var(--text-primary)}.pdp__body a,.faq-a a,.terms-list a{color:var(--accent)}
 .pdp__img-note{margin:4px 0 0;font-size:12px;line-height:1.5;color:#000}
 .pdp__buy .tag,.pdp__tag-row .tag{white-space:nowrap}
+.bk{display:flex;flex-direction:column;gap:14px}.bk__weeks{display:flex;flex-direction:column;gap:8px}.bk__week{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bk__slot{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px 12px;min-height:56px;border:1px solid var(--border);border-radius:10px;background:var(--surface);cursor:pointer;text-align:left;font:inherit;color:var(--text-primary);transition:border-color .15s,box-shadow .15s}.bk__slot b{font-weight:600;font-size:14px}.bk__slot span{font-family:var(--font-mono);font-size:11px;letter-spacing:.04em}.bk__slot:hover:not(:disabled){border-color:var(--accent)}.bk__slot[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.bk__slot.is-low span{color:var(--accent);font-weight:600}.bk__slot:disabled{cursor:not-allowed;background:var(--bg)}.bk__slot:disabled b{text-decoration:line-through}.bk__more{align-self:flex-start;background:none;border:0;padding:0;font:inherit;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer}.bk__form{display:grid;gap:10px}.bk__row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.bk__field{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500;color:var(--text-primary);min-width:0}.bk__field input,.bk__field select{height:44px;padding:0 12px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:15px;background:#fff;color:var(--text-primary);width:100%}.bk__field input:focus,.bk__field select:focus{outline:none;border-color:var(--accent)}.bk__pay{border:0;width:100%;cursor:pointer}.bk__pay:disabled{cursor:not-allowed;background:var(--text-primary);opacity:.55}.bk__err{margin:0;font-size:13px;line-height:1.5;color:#B3261E}.bk__err:empty{display:none}.bk__ok{display:flex;flex-direction:column;gap:8px}.bk__ok h3{margin:0;font-family:var(--font-body);font-size:20px;font-weight:700}.bk__ok p{margin:0;font-size:14px;line-height:1.55;color:var(--text-primary)}.bk__sub{margin:4px 0 -2px;font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-primary)}.bk__demo{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+@media (max-width:480px){.bk__row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -353,22 +355,20 @@
 <div class="pdp__info">
 <div class="pdp__tag-row"><span class="pdp__num">W—01</span><span class="tag">Live Online Workshop</span></div>
 <h1 class="pdp__title">Workshop on Fundamentals of Electronics</h1>
-<p class="pdp__subtitle">Most people learn electronics from a textbook and never build circuits. In this live online workshop on Sunday, 29 November 2026, you will build circuits with your own hands and watch electricity come alive on an oscilloscope.</p>
+<p class="pdp__subtitle">Most people learn electronics from a textbook and never build circuits. In this live online workshop, held every Saturday and Sunday, you will build circuits with your own hands and watch electricity come alive on an oscilloscope.</p>
 <ul class="pdp__features">
 <li>A starter components kit is shipped to your address, so you build along with us step by step.</li>
 <li>Build an automatic night light, a slow dimming LED and an OR gate yourself</li>
 <li>Watch live oscilloscope demonstrations of a capacitor discharge curve and a half wave rectifier with a filter</li>
 <li>No prior electronics knowledge needed</li>
 </ul>
-<div class="pdp__buy">
+<div class="pdp__buy" id="book">
 <div class="pdp__price-row"><div class="pdp__price">₹299</div></div>
 <div class="pdp__date">
-<span class="pdp__date-label">Next workshop</span>
-<span class="pdp__date-val">Sunday, 29 November 2026</span>
-<span class="pdp__date-sub">11:00 AM IST, about 2 hours · Live online</span>
+<span class="pdp__date-label">Choose your session</span>
+<span class="pdp__date-sub">Every Saturday and Sunday · 11:00 AM – 1:30 PM IST · Live online · 10 seats per session</span>
 </div>
-<a class="pdp__book" href="https://rzp.io/rzp/BuildAndLearn" target="_blank" rel="noopener">Book workshop <span class="arrow"></span></a>
-<p class="pdp__note">Registration closes: 20 November 2026, so your kit reaches you in time</p>
+<div id="booking" class="bk"><p class="pdp__note">Loading sessions…</p></div>
 </div>
 </div>
 </div>
@@ -400,21 +400,21 @@
 </div>
 <div class="pdp__section">
 <div class="pdp__section-label">Who it is for</div>
-<div class="pdp__body"><p>Students, beginners and curious builders. No prior electronics knowledge needed. All you need is a laptop or phone and an internet connection.</p></div>
+<div class="pdp__body"><p>Students, beginners and curious builders aged 16 and above. No prior electronics knowledge needed. All you need is a laptop or phone and an internet connection.</p></div>
 </div>
 <div class="pdp__section">
 <div class="pdp__section-label">Important dates</div>
 <table class="specs-table">
-<tr><td>Registration closes</td><td>20 November 2026, so your kit reaches you in time</td></tr>
-<tr><td>Kit dispatch</td><td>22 November 2026</td></tr>
-<tr><td>Live workshop</td><td>Sunday, 29 November 2026, 11:00 AM IST, about 2 hours</td></tr>
-<tr><td>Joining link</td><td>We will share the link by email before the session, so please enter your email address carefully.</td></tr>
+<tr><td>Live workshop</td><td>Every Saturday and Sunday, 11:00 AM – 1:30 PM IST. Book one session.</td></tr>
+<tr><td>Registration closes</td><td>1:00 PM IST on the Friday one week before your chosen weekend. For example, booking for Sat 12 and Sun 13 December closes on Friday 4 December at 1:00 PM IST.</td></tr>
+<tr><td>Kit dispatch</td><td>After your booking is confirmed. If you book close to your session, your kit may arrive after it.</td></tr>
+<tr><td>Joining link</td><td>We will email the joining link when your booking is confirmed, so please enter your email address carefully.</td></tr>
 </table>
 </div>
 <div class="pdp__section">
 <div class="pdp__section-label">Shipping, refunds and rescheduling</div>
 <div class="pdp__body">
-<p><strong>Shipping:</strong> Delivery within India only. Please enter your full address, phone number and age group at checkout and double check them.</p>
+<p><strong>Shipping:</strong> Delivery within India only. Please enter your full shipping address in the booking form and double check it.</p>
 <p><strong>Refunds and rescheduling:</strong> Because a physical kit is prepared and shipped for every participant, fees are not refundable. If your kit is lost in transit or arrives damaged before the session, we will reschedule the session, with the new date decided by the convenience of the majority. Please read our <a href="refund-policy.html">refund policy</a>.</p>
 </div>
 </div>
@@ -423,8 +423,8 @@
 <ol class="terms-list">
 <li><strong>Registration:</strong> Your seat is confirmed once payment is successful. The joining link and all details are sent by email, so please enter your email and phone number correctly.</li>
 <li><strong>What is included:</strong> Participants build the LDR light, the capacitor and LED circuit and the OR gate with the shipped kit. The oscilloscope activities are live demonstrations by the instructor and are not built by participants. No oscilloscope or multimeter is included in the kit.</li>
-<li><strong>Age:</strong> We collect your age group at registration. Participants under 18 should join with parent or guardian supervision.</li>
-<li><strong>Shipping:</strong> Kits ship within India only to the address given at checkout. We are not responsible for delays or non-delivery caused by an incorrect address. Registration closes 20 November 2026 and dispatch is planned for 22 November 2026.</li>
+<li><strong>Age:</strong> Participants must be 16 years or older. We collect your age group at registration. Participants aged 16 or 17 should join with parent or guardian supervision.</li>
+<li><strong>Shipping:</strong> Kits ship within India only to the address given in the booking form. We are not responsible for delays or non-delivery caused by an incorrect address. Booking for each weekend closes at 1:00 PM IST on the Friday one week before the weekend. Kits are dispatched after booking, so if you book close to your session your kit may arrive after it.</li>
 <li><strong>Refunds:</strong> As a kit is prepared and shipped for every participant, fees are not refundable. See <a href="refund-policy.html">https://orcarobotics.in/refund-policy.html</a></li>
 <li><strong>Lost or damaged kits and rescheduling:</strong> If your kit is lost in transit or arrives damaged before the session, contact <a href="mailto:support@orcarobotics.in">support@orcarobotics.in</a> or 8147013284 and we will reschedule the session. The new date will be decided as per the convenience of the majority and shared by email.</li>
 <li><strong>Safety:</strong> The kit uses a 9V battery only. Do not connect components to mains electricity. Parents or guardians should supervise younger participants. Small parts are a choking hazard.</li>
@@ -441,8 +441,8 @@
 <div class="pdp__section" style="border-bottom:none;padding-bottom:0;">
 <div class="pdp__section-label">Book your seat</div>
 <div style="display:flex;flex-direction:column;gap:12px;max-width:420px;">
-<a class="pdp__book" href="https://rzp.io/rzp/BuildAndLearn" target="_blank" rel="noopener">Book workshop <span class="arrow"></span></a>
-<p class="pdp__note">₹299 · Sunday, 29 November 2026 · 11:00 AM IST · Registration closes: 20 November 2026</p>
+<a class="pdp__book" href="#book">Choose a session <span class="arrow"></span></a>
+<p class="pdp__note">₹299 · Every Saturday and Sunday · 11:00 AM – 1:30 PM IST · Booking closes at 1:00 PM IST on the Friday one week before the weekend</p>
 </div>
 </div>
 </div>
@@ -469,6 +469,9 @@
 </footer>
 
 <script src="scripts.js"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>window.ORCA_BOOKING_API=" https://asia-south1-orca-workshop-schedule.cloudfunctions.net/api";</script>
+<script src="workshop-booking.js"></script>
 
 </body>
 </html>
