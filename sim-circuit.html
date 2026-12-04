@@ -49,6 +49,11 @@
   .toolbar button.primary:hover { background: #E87722; border-color: #E87722; color: #FFFFFF; }
   .toolbar button:disabled { opacity: .4; cursor: default; }
   .toolbar button:focus-visible { outline: 2px solid #E87722; outline-offset: 1px; }
+  @media (max-width: 1200px) {
+    header { gap: 8px; padding: 0 12px; }
+    header .crumb, #btn-100 { display: none; }
+    .toolbar { gap: 4px; } .toolbar button { padding: 0 7px; } header .back { padding: 6px 9px; }
+  }
   .toolbar .zoom-readout { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #555555; min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
 
   body.lc { grid-template-columns: 0px minmax(0, 1fr); }
@@ -64,6 +69,14 @@
   .side-tab { flex-direction: column; gap: 2px; }
   aside.left { grid-area: left; }
   aside h2 { font-size: 16px; margin: 4px 0 8px; }
+  .size-seg { display: flex; gap: 0; margin: 0 0 14px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .size-seg button { flex: 1; height: 34px; border: 0; border-right: 1px solid var(--line); background: #fff; font-size: 14px; color: var(--ink); cursor: pointer; }
+  .size-seg button:last-child { border-right: 0; }
+  .size-seg button.on { background: #111; color: #fff; font-weight: 600; }
+  .size-seg button:not(.on):hover { background: #fff4ea; color: #b85a10; }
+  .hint.warn { color: #b3261e; font-weight: 600; }
+  .pol-sign { pointer-events: none; user-select: none; }
+  .pol-mark { pointer-events: none; }
   aside h3 { font-size: 13px; margin: 12px 0 6px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); }
   aside p, aside li { color: var(--muted); line-height: 1.45; font-size: 14px; }
   aside ul { padding-left: 18px; margin: 6px 0 0; }
@@ -140,6 +153,10 @@
   .seg button.on { background: var(--select); color: #fff; border-color: var(--select); }
   .bands { display: flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 13px; flex-wrap: wrap; }
   .band-sw { width: 14px; height: 20px; border-radius: 3px; border: 1px solid rgba(0,0,0,.3); }
+  .pot-read { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .pot-read > div { background: #f3f6fa; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+  .pot-read .k { display: block; font-size: 12px; color: var(--muted); }
+  .pot-read b { font-size: 20px; font-variant-numeric: tabular-nums; color: var(--ink); }
   .note { font-size: 13px; color: #8a5a00; background: #fff6e0; border-radius: 6px; padding: 5px 8px; margin-top: 6px; line-height: 1.35; }
   .hint { font-size: 13px; color: var(--muted); margin-top: 6px; line-height: 1.35; }
   .pins { font-size: 13px; margin-top: 8px; color: var(--ink); }
@@ -160,6 +177,14 @@
     background: radial-gradient(circle at 1px 1px, #d3d9e2 1px, transparent 1.2px) 0 0 / 24px 24px, #e7ebf0; }
   #workspace { width: 100%; height: 100%; display: block; cursor: grab; user-select: none; }
   #workspace.panning { cursor: grabbing; }
+  #layer-dark { opacity: 0; pointer-events: none; transition: opacity .5s ease; }
+  body.dark #layer-dark { opacity: 1; }
+  #layer-light { pointer-events: none; mix-blend-mode: screen; opacity: 0; transition: opacity .5s ease; }
+  body.dark #layer-light { opacity: 1; }
+  #btn-torch { display: none; }
+  body.dark #btn-torch { display: inline-block; }
+  #btn-lights.on, #btn-torch.on { background: #1d2733; color: #fff; border-color: #1d2733; }
+  body.dark.torch #workspace { cursor: crosshair; }
 
   #simbar { position: absolute; left: 34px; top: 10px; z-index: 6; display: flex; max-width: calc(100% - 50px); align-items: center; gap: 6px; flex-wrap: wrap;
     background: rgba(255,255,255,.96); border: 1px solid var(--line); border-radius: 12px; padding: 6px 8px; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
@@ -239,6 +264,15 @@
   .modal-back { position: fixed; inset: 0; background: rgba(15,22,30,.45); z-index: 60; display: none; align-items: center; justify-content: center; }
   .modal { background: #fff; border-radius: 16px; width: min(900px, 92vw); max-height: 86vh; overflow-y: auto; padding: 18px 22px; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
   .modal h2 { margin: 0 0 4px; }
+  .modal.small { width: min(440px, 92vw); }
+  .modal .row-btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
+  .modal .row-btns button { height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font-size: 15px; cursor: pointer; }
+  .modal .row-btns button.primary { background: #111; color: #fff; border-color: #111; font-weight: 600; }
+  .modal .row-btns button.primary:hover { background: #E87722; border-color: #E87722; }
+  .modal input.name { width: 100%; height: 42px; font-size: 16px; padding: 0 12px; border: 1px solid #b9c2ce; border-radius: 8px; margin-top: 10px; }
+  .modal input.name:focus { outline: 2px solid #E87722; outline-offset: 1px; }
+  #main.drop-over::after { content: 'Drop the circuit file to open it'; position: absolute; inset: 12px; border: 3px dashed #E87722; border-radius: 16px; background: rgba(232,119,34,.08);
+    display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: #b85a10; pointer-events: none; z-index: 30; }
   .modal .grp { margin-top: 14px; font-weight: 700; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .6px; }
   .modal .acts { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; margin-top: 6px; }
   .modal .act { white-space: normal; text-align: left; border: 1px solid var(--line); background: #fafbfc; border-radius: 10px; padding: 9px 11px; cursor: pointer; font-size: 15px; }
@@ -322,6 +356,10 @@
   </div>
   <div class="spacer"></div>
   <div class="toolbar" role="toolbar" aria-label="Edit and view controls">
+    <button id="btn-save" title="Save this circuit to a file on your computer (Ctrl+S)">⤓ Save</button>
+    <button id="btn-open" title="Open a circuit you saved earlier (Ctrl+O)">⤒ Open</button>
+    <input type="file" id="file-open" accept=".json,application/json" style="display:none">
+    <span class="sep"></span>
     <button id="btn-undo" title="Undo (Ctrl+Z)">↶ Undo</button>
     <button id="btn-redo" title="Redo (Ctrl+Y)">↷ Redo</button>
     <button id="btn-clear" title="Remove everything">Clear</button>
@@ -336,20 +374,29 @@
 </header>
 
 <aside class="left">
+  <h2>Breadboard</h2>
+  <div class="size-seg" role="group" aria-label="Breadboard size">
+    <button data-board-size="small" title="170-hole mini board: 17 columns, no power rails">Small</button>
+    <button data-board-size="medium" class="on" title="400-hole half board: 30 columns">Medium</button>
+    <button data-board-size="large" title="840-hole full board: 64 columns">Large</button>
+  </div>
   <h2>Parts</h2>
   <div id="palette"></div>
   <details class="card">
     <summary>How to use</summary>
     <ul>
-      <li><b>Place:</b> drag a part onto the board. Supplies and meters go beside it.</li>
+      <li><b>Place:</b> drag a part onto the board. Drop it clear of the board to keep it aside, not connected. Supplies and meters go beside it.</li>
       <li><b>Change a value:</b> click a part. A box opens next to it.</li>
       <li><b>More options:</b> right-click a part to delete, rotate or see its connection details. Right-click the board to show how it is connected.</li>
       <li><b>Move:</b> drag a part's body. <b>Bend a leg:</b> drag its end.</li>
       <li><b>Wire:</b> click the <b>Wire</b> tool (or press <span class="kbd">W</span>), then drag between holes, or click the start, click to add bends and click the end. <span class="kbd">Esc</span> goes back to Move.</li>
       <li><b>Bend a wire:</b> drag anywhere along it. Bends snap to 90°. Double-click a bend to remove it.</li>
+      <li><b>Run:</b> the simulator starts paused. Build your circuit, then press <b>▶ Run</b>. <b>Reset</b> goes back to time zero.</li>
+      <li><b>Lights off:</b> press <b>🌙 Lights off</b> (or <span class="kbd">L</span>) to darken the room. LEDs glow, screens stay lit, and LDRs see only the light from LEDs and the <b>🔦 Torch</b> (<span class="kbd">T</span>).</li>
       <li><b>Measure:</b> drag the meter or scope probes onto any hole or terminal.</li>
       <li><b>Buttons:</b> hold the mouse on the button cap.</li>
-      <li><span class="kbd">R</span> rotate, <span class="kbd">Del</span> delete, <span class="kbd">Ctrl+Z</span> undo, <span class="kbd">Ctrl+Y</span> redo.</li>
+      <li><b>Save / Open:</b> <b>⤓ Save</b> (<span class="kbd">Ctrl+S</span>) downloads your circuit as a file. <b>⤒ Open</b> (<span class="kbd">Ctrl+O</span>) or dropping the file on the board loads it again. Your last circuit is also kept in this browser in case the page closes.</li>
+      <li><span class="kbd">R</span> rotate, <span class="kbd">H</span> / <span class="kbd">V</span> flip horizontal / vertical, <span class="kbd">Del</span> delete, <span class="kbd">Ctrl+Z</span> undo, <span class="kbd">Ctrl+Y</span> redo.</li>
       <li><b>Pan:</b> drag empty space or hold <span class="kbd">Space</span>. <b>Zoom:</b> mouse wheel.</li>
     </ul>
   </details>
@@ -435,12 +482,20 @@
       <filter id="f-shadow" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000" flood-opacity=".22"/></filter>
       <filter id="f-part-shadow" x="-30%" y="-50%" width="160%" height="200%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.2" flood-color="#000" flood-opacity=".35"/></filter>
       <filter id="f-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+      <radialGradient id="g-hole"><stop offset="0" stop-color="#000" stop-opacity="1"/><stop offset=".45" stop-color="#000" stop-opacity=".75"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+      <radialGradient id="g-torch"><stop offset="0" stop-color="#fff6d8" stop-opacity=".25"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></radialGradient>
+      <mask id="m-dark" maskUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000">
+        <rect x="-100000" y="-100000" width="200000" height="200000" fill="#fff"/>
+        <g id="dark-holes"></g>
+      </mask>
     </defs>
     <g id="viewport">
       <g id="layer-board"></g>
       <g id="layer-cables"></g>
       <g id="layer-items"></g>
       <g id="layer-probes"></g>
+      <g id="layer-dark"><rect x="-100000" y="-100000" width="200000" height="200000" fill="#03060c" fill-opacity=".9" mask="url(#m-dark)"/></g>
+      <g id="layer-light"></g>
       <g id="layer-ghost"></g>
       <g id="explain-over" style="display:none"></g>
     </g>
@@ -450,8 +505,10 @@
       <button id="tool-move" class="on" title="Move, select and change parts (Esc)">✋ Move</button>
       <button id="tool-wire" title="Draw jumper wires (W)">➰ Wire</button>
     </div>
-    <button id="btn-run" class="run" title="Run or pause the simulation">⏸ Pause</button>
+    <button id="btn-run" class="run paused" title="Run or pause the simulation">▶ Run</button>
     <button id="btn-reset" title="Start again from time zero (capacitors return to their starting charge)">⟲ Reset</button>
+    <button id="btn-lights" title="Turn the room lights off to see LEDs glow and test light sensors (L)">🌙 Lights off</button>
+    <button id="btn-torch" title="Shine a torch with the mouse pointer (T)">🔦 Torch</button>
     <select id="sel-speed" title="Simulation speed" aria-label="Simulation speed"></select>
     <span class="time-wrap"><span class="time" id="sim-time">t = 0 s</span><span class="slow" id="sim-slow"></span></span>
   <div id="wirebar">
@@ -476,7 +533,7 @@
 
 
 <footer>
-  <span>830-hole breadboard</span>
+  <span id="status-board">400-hole breadboard</span>
   <span id="status-count"></span>
 </footer>
 
@@ -491,13 +548,27 @@
   'use strict';
 
   const PITCH = 20;            // 0.1 inch hole spacing, in SVG units
-  const COLS = 63;
+  // Breadboard sizes: columns of 5+5 terminal holes, with + and − rails top and bottom
+  const SIZES = {
+    small:  { cols: 17,  name: 'Small', rails: false },   // mini 170-hole board: no power rails
+    medium: { cols: 30,  name: 'Medium', railFirst: 2 },   // half board: 300 + 4 rails of 25 = 400 holes
+    large:  { cols: 64,  name: 'Large',  railFirst: 3 }    // full board: 640 + 4 rails of 50 = 840 holes
+  };
   const ROWS_TOP = ['a', 'b', 'c', 'd', 'e'];
   const ROWS_BOT = ['f', 'g', 'h', 'i', 'j'];
-  const RAIL_GROUPS = 10, RAIL_GROUP_SIZE = 5, RAIL_FIRST_COL = 3;
+  const RAIL_GROUP_SIZE = 5;
 
-  const L = {
-    width: 60 * 2 + (COLS - 1) * PITCH,  // 1360
+  const makeLayout = (COLS, rails) => rails === false ? {
+    width: 60 * 2 + (COLS - 1) * PITCH,
+    height: 320,
+    x0: 60,
+    rails: {}, railLines: {}, noRails: true,
+    rowY0Top: 50,
+    rowY0Bot: 190,
+    gapTop: 144, gapBot: 176,
+    numYTop: 27, numYBot: 293
+  } : ({
+    width: 60 * 2 + (COLS - 1) * PITCH,  // 1360 for 63 columns
     height: 450,
     x0: 60,
     // inner rails (next to the terminal strips): + on top, − at the bottom, so jumpers to them are short and straight
@@ -507,7 +578,7 @@
     rowY0Bot: 260,
     gapTop: 214, gapBot: 246,
     numYTop: 97, numYBot: 363
-  };
+  });
 
   const RAIL_INFO = {
     'T+': { side: 'Top',    sign: '+', colour: 'red'  },
@@ -516,9 +587,10 @@
     'B-': { side: 'Bottom', sign: '−', colour: 'blue' }
   };
 
-  function colX(c) { return L.x0 + (c - 1) * PITCH; }
-
-  function buildHoles() {
+  function buildHoles(COLS, L, first) {
+    const RAIL_FIRST_COL = first || 3;
+    const colX = c => L.x0 + (c - 1) * PITCH;
+    const RAIL_GROUPS = Math.floor((COLS - RAIL_FIRST_COL + 2) / (RAIL_GROUP_SIZE + 1));
     const holes = [];
     for (let c = 1; c <= COLS; c++) {
       ROWS_TOP.forEach((r, i) => holes.push({
@@ -530,7 +602,7 @@
         x: colX(c), y: L.rowY0Bot + i * PITCH, strip: 'col' + c + '-bot'
       }));
     }
-    Object.keys(L.rails).forEach(rail => {
+    if (RAIL_GROUPS > 0) Object.keys(L.rails).forEach(rail => {
       let n = 0;
       for (let g = 0; g < RAIL_GROUPS; g++) {
         for (let k = 0; k < RAIL_GROUP_SIZE; k++) {
@@ -546,8 +618,10 @@
     return holes;
   }
 
-  function createBoard() {
-    const holes = buildHoles();
+  function createBoard(size) {
+    const sizeKey = SIZES[size] ? size : 'medium';
+    const COLS = SIZES[sizeKey].cols, L = makeLayout(COLS, SIZES[sizeKey].rails);
+    const holes = buildHoles(COLS, L, SIZES[sizeKey].railFirst);
     const byId = new Map(), byXY = new Map();
     const strips = new Map();   // strip id -> array of hole ids (board order)
     holes.forEach(h => {
@@ -557,7 +631,7 @@
       strips.get(h.strip).push(h.id);
     });
     return {
-      layout: L, pitch: PITCH, cols: COLS, railInfo: RAIL_INFO,
+      layout: L, pitch: PITCH, cols: COLS, size: sizeKey, railInfo: RAIL_INFO,
       holes, byId, strips,
       hole(id) { return byId.get(id); },
       holeAt(x, y) { return byXY.get(Math.round(x) + ',' + Math.round(y)) || null; },
@@ -589,7 +663,7 @@
     };
   }
 
-  root.BreadboardModel = { createBoard, PITCH };
+  root.BreadboardModel = { createBoard, PITCH, SIZES };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script id="model-circuit">
@@ -673,10 +747,17 @@
   };
   const Models = {
     diode() { return { Is: 1e-14, nVt: VT }; },
-    led(colour) {
+    /** LED: passes its rated current at its rated forward voltage. */
+    led(colour, vf, irated) {
       const c = LED_COLOURS[colour] || LED_COLOURS.red;
+      const V = vf > 0 ? vf : c.vf, I = irated > 0 ? irated : 0.02;
       const nVt = 2 * VT;
-      return { Is: 0.01 / Math.exp(c.vf / nVt), nVt };   // 10 mA at the rated forward voltage
+      return { Is: I / Math.exp(V / nVt), nVt };
+    },
+    /** The LED's settings, filling in defaults for older circuits. */
+    ledSpec(p) {
+      const c = LED_COLOURS[p.colour] || LED_COLOURS.red;
+      return { vf: p.vf > 0 ? p.vf : c.vf, irated: p.irated > 0 ? p.irated : 0.02, imax: p.imax > 0 ? p.imax : 0.03 };
     },
     zener(vz) {
       const Is = 1e-14;
@@ -721,8 +802,8 @@
     },
     led: {
       name: 'LED', prefix: 'LED', kind: 'board', pins: 2, pinNames: ['anode (+, long leg)', 'cathode (−, short leg)'],
-      defaultOffsets: [[0, 0], [1, 0]], defaultProps: { colour: 'red' },
-      valueText: p => (LED_COLOURS[p.colour] || LED_COLOURS.red).label.toLowerCase() + ' LED'
+      defaultOffsets: [[0, 0], [1, 0]], defaultProps: { colour: 'red', vf: 1.8, irated: 0.02, imax: 0.03 },
+      valueText: p => (LED_COLOURS[p.colour] || LED_COLOURS.red).label.toLowerCase() + ' LED, ' + Models.ledSpec(p).vf + ' V / ' + Math.round(Models.ledSpec(p).irated * 1000) + ' mA'
     },
     diode: {
       name: 'Diode', prefix: 'D', kind: 'board', pins: 2, pinNames: ['anode', 'cathode (stripe)'],
@@ -794,16 +875,22 @@
   // ---------- Circuit state ----------
   // state = { items: [ { id, type, pins: [pointId...], props, pos?, probes? } ] }
   // A point is a board hole id ("c12", "T+:5") or an off-board terminal id ("B1.+").
-  const isTerm = pid => typeof pid === 'string' && pid.indexOf('.') > 0;
+  const isTerm = pid => typeof pid === 'string' && pid.indexOf('.') > 0 && pid[0] !== '@';
+  // A point off the board where a part is just parked ("@x,y"): it connects to nothing.
+  const isFree = pid => typeof pid === 'string' && pid[0] === '@';
+  const freeXY = pid => { const [x, y] = pid.slice(1).split(',').map(Number); return { x, y }; };
+  const freeId = (x, y) => '@' + Math.round(x) + ',' + Math.round(y);
   const splitTerm = pid => { const i = pid.indexOf('.'); return [pid.slice(0, i), pid.slice(i + 1)]; };
 
   const Circuit = {
-    isTerm,
+    isTerm, isFree, freeId,
+    /** A board part sitting off the breadboard: all its legs are free points. */
+    isParked(it) { return !!(it && it.pins && it.pins.length && it.pins.every(isFree)); },
     newState() { return { items: [] }; },
     find(state, id) { return state.items.find(i => i.id === id) || null; },
     occupancy(state) {
       const m = new Map();
-      state.items.forEach(it => (it.pins || []).forEach((h, i) => { if (!isTerm(h)) m.set(h, { id: it.id, pin: i }); }));
+      state.items.forEach(it => (it.pins || []).forEach((h, i) => { if (!isTerm(h) && !isFree(h)) m.set(h, { id: it.id, pin: i }); }));
       return m;
     },
     termInfo(state, pid) {
@@ -815,9 +902,11 @@
       return t ? { item: it, term: t } : null;
     },
     pointExists(board, state, pid) {
+      if (isFree(pid)) return true;
       return isTerm(pid) ? !!Circuit.termInfo(state, pid) : !!board.hole(pid);
     },
     pointPos(board, state, pid) {
+      if (isFree(pid)) return freeXY(pid);
       if (!isTerm(pid)) return board.hole(pid) || null;
       const ti = Circuit.termInfo(state, pid);
       return ti ? { x: ti.item.pos.x + ti.term.x, y: ti.item.pos.y + ti.term.y } : null;
@@ -825,6 +914,7 @@
     canPlace(board, state, pins, exceptId) {
       if (!pins || pins.some(p => !p || !Circuit.pointExists(board, state, p))) return false;
       if (new Set(pins).size !== pins.length) return false;
+      if (pins.some(isFree) && !pins.every(isFree)) return false;     // all legs on the board, or all off it
       const occ = Circuit.occupancy(state);
       return pins.every(p => { if (isTerm(p)) return true; const o = occ.get(p); return !o || o.id === exceptId; });
     },
@@ -840,6 +930,7 @@
       const t = PartTypes[type];
       if (!t || t.kind === 'ext' || pins.length !== t.pins || !Circuit.canPlace(board, state, pins, null)) return null;
       if (t.kind === 'board' && pins.some(isTerm)) return null;
+      if (t.kind !== 'board' && pins.some(isFree)) return null;
       const it = { id: Circuit.nextId(state, t.prefix), type, pins: pins.slice(),
                    props: Object.assign(JSON.parse(JSON.stringify(t.defaultProps)), props || {}) };
       state.items.push(it);
@@ -872,11 +963,19 @@
     },
     shiftPins(board, pins, dx, dy) {
       if (pins.some(isTerm)) return null;
+      if (pins.every(isFree)) return pins.map(p => { const q = freeXY(p); return freeId(q.x + dx, q.y + dy); });
+      if (pins.some(isFree)) return null;
       const out = pins.map(p => { const h = board.hole(p); return board.holeAt(h.x + dx, h.y + dy); });
       return out.every(Boolean) ? out : null;
     },
     rotatedPins(board, state, item) {
       if (item.pins.length < 2 || item.pins.some(isTerm)) return null;
+      if (item.pins.every(isFree)) {      // parked: turn it 90° about its centre, anywhere is fine
+        const q = item.pins.map(freeXY), cx = q.reduce((a, p) => a + p.x, 0) / q.length, cy = q.reduce((a, p) => a + p.y, 0) / q.length;
+        const r = q.map(p => ({ x: cx - (p.y - cy), y: cy + (p.x - cx) }));
+        const sx = Math.round(r[0].x / 10) * 10 - r[0].x, sy = Math.round(r[0].y / 10) * 10 - r[0].y;
+        return r.map(p => freeId(p.x + sx, p.y + sy));
+      }
       const pts = item.pins.map(p => board.hole(p));
       const turn = (c, k) => pts.map(p => {
         let x = p.x - c.x, y = p.y - c.y;
@@ -1008,6 +1107,7 @@
 
       state.items.forEach(it => {
         const p = it.props, P = it.pins;
+        if (Circuit.isParked(it)) return;          // parked beside the board: not in the circuit
         switch (it.type) {
           case 'resistor': R(it.id, node(P[0]), node(P[1]), p.resistance); break;
           case 'pot': {
@@ -1016,7 +1116,7 @@
             R(it.id + ':wb', node(P[1]), node(P[2]), Math.max(0.01, p.resistance * (1 - w)));
             break;
           }
-          case 'ldr': R(it.id, node(P[0]), node(P[1]), Models.ldrResistance(p.light)); break;
+          case 'ldr': R(it.id, node(P[0]), node(P[1]), Models.ldrResistance(rt.ldrLight && rt.ldrLight.has(it.id) ? rt.ldrLight.get(it.id) : p.light)); break;
           case 'button': R(it.id, node(P[0]), node(P[1]), rt.pressed.has(it.id) ? Models.BUTTON_ON : Models.BUTTON_OFF); break;
           case 'capacitor': if (!zero) els.push({ type: 'C', key: it.id, a: node(P[0]), b: node(P[1]), C: Math.max(1e-15, p.capacitance), v0: +p.v0 || 0 }); break;
           case 'inductor':
@@ -1024,7 +1124,12 @@
             else els.push({ type: 'L', key: it.id, a: node(P[0]), b: node(P[1]), L: Math.max(1e-12, p.inductance) });
             break;
           case 'diode': els.push({ type: 'D', key: it.id, a: node(P[0]), b: node(P[1]), m: Models.diode() }); break;
-          case 'led': els.push({ type: 'D', key: it.id, a: node(P[0]), b: node(P[1]), m: Models.led(p.colour) }); break;
+          case 'led': {
+            if (rt.burnt && rt.burnt.has(it.id)) { R(it.id, node(P[0]), node(P[1]), 1e9); break; }   // burnt out: open circuit
+            const sp = Models.ledSpec(p);
+            els.push({ type: 'D', key: it.id, a: node(P[0]), b: node(P[1]), m: Models.led(p.colour, sp.vf, sp.irated) });
+            break;
+          }
           case 'zener': els.push({ type: 'D', key: it.id, a: node(P[0]), b: node(P[1]), m: Models.zener(Math.max(0.5, p.vz)) }); break;
           case 'battery': V(it.id, node(it.id + '.+'), node(it.id + '.-'), () => 9); break;
           case 'supply': { const v = +p.voltage || 0; V(it.id, node(it.id + '.+'), node(it.id + '.-'), () => v); break; }
@@ -1559,7 +1664,7 @@
   let nets = Circuit.buildNets(board, state);
   const past = [], future = [];
   let editBase = null;
-  const rt = { pressed: new Set() };
+  const rt = { pressed: new Set(), burnt: new Set(), ldrLight: new Map() };
   let currentActivity = null;
 
   function snapshot() { return JSON.stringify(state); }
@@ -1584,6 +1689,17 @@
     fn(state);
     nets = Circuit.buildNets(board, state);
     renderItems(); markDirty();
+    refreshPotReadout();
+  }
+  /** Keep the potentiometer's resistance readout in step while the wiper moves. */
+  function refreshPotReadout() {
+    document.querySelectorAll('[data-pot-readout]').forEach(box => {
+      const it = Circuit.find(state, box.dataset.potReadout);
+      if (!it) return;
+      const R = it.props.resistance, w = clamp(it.props.wiper, 0, 1);
+      box.querySelector('.aw').textContent = Units.format(R * w, 'Ω', 3);
+      box.querySelector('.wb').textContent = Units.format(R * (1 - w), 'Ω', 3);
+    });
   }
   function endEdit() {
     if (!editBase) return;
@@ -1610,9 +1726,13 @@
   function drawBoard() {
     const g = el('g', { id: 'breadboard' }, layerBoard);
     el('rect', { x: 0, y: 0, width: L.width, height: L.height, rx: 10, fill: 'url(#g-board)', stroke: '#c9c2ad', 'stroke-width': 1.5, filter: 'url(#f-shadow)' }, g);
-    el('rect', { x: 8, y: 84, width: L.width - 16, height: 3, rx: 1.5, fill: '#ddd7c6' }, g);
-    el('rect', { x: 8, y: L.height - 87, width: L.width - 16, height: 3, rx: 1.5, fill: '#ddd7c6' }, g);
+    if (!L.noRails) {
+      el('rect', { x: 8, y: 84, width: L.width - 16, height: 3, rx: 1.5, fill: '#ddd7c6' }, g);
+      el('rect', { x: 8, y: L.height - 87, width: L.width - 16, height: 3, rx: 1.5, fill: '#ddd7c6' }, g);
+    }
     el('rect', { x: 14, y: L.gapTop, width: L.width - 28, height: L.gapBot - L.gapTop, rx: 4, fill: 'url(#g-gap)' }, g);
+    if (L.noRails)      // mini board: two mounting holes in the centre channel
+      [L.x0 + 1.5 * P, L.x0 + (board.cols - 2.5) * P].forEach(x => el('circle', { cx: x, cy: (L.gapTop + L.gapBot) / 2, r: 7, fill: '#bdb59e', stroke: '#a39b84' }, g));
     Object.keys(L.railLines).forEach(rail => {
       const ri = board.railInfo[rail], colour = ri.colour === 'red' ? '#d32f2f' : '#1e5bc6';
       el('rect', { x: 34, y: L.railLines[rail] - 1.5, width: L.width - 68, height: 3, rx: 1.5, fill: colour }, g);
@@ -1671,10 +1791,11 @@
       el('path', { d: 'M 0 0 L 10 5 L 0 10 z', fill: '#' + c }, m);
     });
     const colX = c => L.x0 + (c - 1) * P;
-    note(40, -150, 360, ['Power rails (red + and blue −)', 'Every hole along one rail is joined:', 'use them to share the supply.'], '#c62828', 200, L.rails['T+'] - 10);
-    note(470, -150, 380, ['Columns of 5 holes', 'Holes a–e in one numbered column are', 'joined. Same for f–j.'], '#0b8a43', colX(24), L.rowY0Top - 10);
-    note(920, -150, 400, ['Centre gap', 'The top (a–e) and bottom (f–j) halves', 'are NOT joined across the red dashed line.'], '#7b3fa0', colX(50), (L.gapTop + L.gapBot) / 2);
-    note(470, L.height + 30, 420, ['Each colour = one hidden metal strip', 'Parts whose legs share a strip are', 'connected. Point at any hole to check.'], '#1e5bc6', colX(24), L.rowY0Bot + 4 * P + 10);
+    if (!L.noRails) note(40, -150, 360, ['Power rails (red + and blue −)', 'Every hole along one rail is joined:', 'use them to share the supply.'], '#c62828', 200, L.rails['T+'] - 10);
+    const cA = Math.round(board.cols * 0.38), cB = Math.round(board.cols * 0.8);
+    note(L.noRails ? -120 : 470, -150, 380, ['Columns of 5 holes', 'Holes a–e in one numbered column are', 'joined. Same for f–j.'], '#0b8a43', colX(cA), L.rowY0Top - 10);
+    note(L.noRails ? 300 : 920, -150, 400, ['Centre gap', 'The top (a–e) and bottom (f–j) halves', 'are NOT joined across the red dashed line.'], '#7b3fa0', colX(cB), (L.gapTop + L.gapBot) / 2);
+    note(Math.max(40, colX(cA) - 210), L.height + 30, 420, ['Each colour = one hidden metal strip', 'Parts whose legs share a strip are', 'connected. Point at any hole to check.'], '#1e5bc6', colX(cA), L.rowY0Bot + 4 * P + 10);
   }
   function setExplain(on) {
     explainOn = on;
@@ -1689,7 +1810,7 @@
   // =========================================================
   // Part pictures
   // =========================================================
-  const live = { leds: new Map(), meters: new Map(), scopes: new Map() };
+  const live = { leds: new Map(), meters: new Map(), scopes: new Map(), ldrs: new Map() };
 
   function axialBody(parent, Lb, clipId, fill, bands, opts) {
     // dog-bone (resistor) or plain cylinder body centred at 0, length Lb
@@ -1746,8 +1867,10 @@
         el('circle', { cx: 0, cy: -28, r: 15, fill: '#c44a1e', stroke: '#7a2a0b', 'stroke-width': 1.5, filter: 'url(#f-part-shadow)' }, g);
         el('path', { d: 'M -9 -36 h 18 v 4 h -18 v 4 h 18 v 4 h -18 v 4 h 18', fill: 'none', stroke: '#f4d27a', 'stroke-width': 2 }, g);
         el('circle', { cx: 0, cy: -28, r: 15, fill: 'rgba(255,255,255,.18)' }, g);
-        const lv = clamp(it.props.light, 0, 100) / 100;
-        el('circle', { cx: 0, cy: -28, r: 24, fill: '#ffe066', opacity: (0.55 * lv).toFixed(2), filter: 'url(#f-blur)' }, glowG || g);
+        const lv = clamp(rt.ldrLight.has(it.id) ? rt.ldrLight.get(it.id) : it.props.light, 0, 100) / 100;
+        const glow = el('circle', { cx: 0, cy: -28, r: 24, fill: '#ffe066', opacity: (0.55 * lv).toFixed(2), filter: 'url(#f-blur)' }, glowG || g);
+        const face = el('circle', { cx: 0, cy: -28, r: 15, fill: 'none' }, g);
+        live.ldrs.set(it.id, { glow, face });
       }
     },
     capacitor: {
@@ -1777,11 +1900,24 @@
         const dome = el('path', { d: 'M -11 -12 V -32 A 11 11 0 0 1 11 -32 V -12 Z', fill: c.body, stroke: 'rgba(0,0,0,.35)', 'stroke-width': 1 }, g);
         const core = el('circle', { cx: 0, cy: -30, r: 6, fill: c.hex, opacity: 0.15 }, g);
         el('path', { d: 'M -7 -30 A 7 7 0 0 1 -2 -38', stroke: 'rgba(255,255,255,.7)', 'stroke-width': 2, fill: 'none' }, g);
-        live.leds.set(it.id, { glow, core, dome });
+        if (rt.burnt.has(it.id)) {      // burnt out: dark and cracked
+          dome.setAttribute('fill', '#5a4a44'); core.setAttribute('fill', '#2a2220');
+          el('path', { d: 'M -6 -38 L -1 -30 L -5 -24 L 1 -17', stroke: '#111', 'stroke-width': 1.4, fill: 'none' }, g);
+          el('path', { d: 'M -7 -37 L 7 -23 M 7 -37 L -7 -23', stroke: '#e53935', 'stroke-width': 2.4, 'stroke-linecap': 'round' }, g);
+        }
+        live.leds.set(it.id, { glow, core, dome, burnt: rt.burnt.has(it.id) });
       },
       legs(g, it, A, B, anchorsW) {   // long anode leg with a kink
         el('path', { d: `M ${anchorsW[0].x} ${anchorsW[0].y} L ${(anchorsW[0].x + A.x) / 2 - 3} ${(anchorsW[0].y + A.y) / 2} L ${A.x} ${A.y}`, class: 'leg' }, g);
         el('line', { x1: anchorsW[1].x, y1: anchorsW[1].y, x2: B.x, y2: B.y, class: 'leg' }, g);
+        // + and − marks beside the legs, pushed outwards from the LED so they never sit on a hole
+        const cx = (A.x + B.x) / 2, cy = (A.y + B.y) / 2;
+        [[A, anchorsW[0], '+', '#d32f2f'], [B, anchorsW[1], '−', '#1e5bc6']].forEach(([P1, Q, sgn, col]) => {
+          let ux = P1.x - cx, uy = P1.y - cy; const len = Math.hypot(ux, uy) || 1; ux /= len; uy /= len;
+          const mxp = (P1.x + Q.x) / 2 + ux * 11, myp = (P1.y + Q.y) / 2 + uy * 11;
+          el('circle', { cx: mxp, cy: myp, r: 6.5, fill: '#fff', stroke: col, 'stroke-width': 1.6, class: 'pol-mark' }, g);
+          txt(g, mxp, myp + 0.5, sgn, { class: 'pol-sign', fill: col, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 11, 'font-weight': 800 });
+        });
       }
     },
     button: {
@@ -1880,17 +2016,26 @@
       labelPos = Math.abs(ux) >= Math.abs(uy) ? { x: cx, y: cy - 19, anchor: 'middle' } : { x: cx + 14, y: cy, anchor: 'start' };
     } else {
       const spec = BODIED[item.type];
-      const anchors = typeof spec.anchors === 'function' ? spec.anchors(item) : spec.anchors;
-      const cosA = Math.cos(ang * Math.PI / 180), sinA = Math.sin(ang * Math.PI / 180);
+      // a flipped (mirrored) part: turn the frame round and draw the body as its mirror image
+      const mir = !!item.props.mirror && n > 1, angB = mir ? ang + 180 : ang;
+      const anchors0 = typeof spec.anchors === 'function' ? spec.anchors(item) : spec.anchors;
+      const anchors = mir ? anchors0.map(([x, y]) => [-x, y]) : anchors0;
+      const cosA = Math.cos(angB * Math.PI / 180), sinA = Math.sin(angB * Math.PI / 180);
       const toW = ([x, y]) => ({ x: cx + x * cosA - y * sinA, y: cy + x * sinA + y * cosA });
       const aw = anchors.map(toW);
-      const tf = `translate(${cx},${cy}) rotate(${ang})`;
+      const tf = `translate(${cx},${cy}) rotate(${angB})` + (mir ? ' scale(-1,1)' : '');
       const glowG = el('g', { transform: tf }, g);
       if (spec.legs) spec.legs(g, item, A, B, aw);
       else pts.forEach((p, i) => { if (item.type !== 'ground') el('line', { x1: aw[i].x, y1: aw[i].y, x2: p.x, y2: p.y, class: 'leg' }, g); });
       const wrap = el('g', {}, g);
       const bg = el('g', { transform: tf }, wrap);
       spec.draw(bg, item, opts, glowG);
+      if (mir) bg.querySelectorAll('text').forEach(t => {      // keep writing readable inside a mirrored body
+        const x = +t.getAttribute('x') || 0;
+        const w = document.createElementNS(SVGNS, 'g');
+        w.setAttribute('transform', `translate(${2 * x},0) scale(-1,1)`);
+        t.parentNode.insertBefore(w, t); w.appendChild(t);
+      });
       labelPos = null;
       if (!opts.ghost && g.isConnected) {
         const bb = wrap.getBBox();
@@ -1915,8 +2060,8 @@
     const p = it.props;
     switch (it.type) {
       case 'resistor': return Units.format(p.resistance, 'Ω');
-      case 'pot': return Units.format(p.resistance, 'Ω');
-      case 'ldr': return Units.format(Models.ldrResistance(p.light), 'Ω');
+      case 'pot': return Units.format(p.resistance * clamp(p.wiper, 0, 1), 'Ω', 2) + ' of ' + Units.format(p.resistance, 'Ω');   // A→wiper now, of the total
+      case 'ldr': return Units.format(Models.ldrResistance(rt.ldrLight.has(it.id) ? rt.ldrLight.get(it.id) : p.light), 'Ω');
       case 'capacitor': return Units.format(p.capacitance, 'F');
       case 'inductor': return Units.format(p.inductance, 'H');
       case 'zener': return Units.format(p.vz, 'V');
@@ -1942,7 +2087,7 @@
     el('rect', { x: 3, y: 3, width: w - 6, height: 10, rx: 6, fill: 'rgba(255,255,255,.08)' }, g);
   }
   function lcd(g, x, y, w, hh) {
-    el('rect', { x, y, width: w, height: hh, rx: 5, fill: '#16291e', stroke: '#0a140e', 'stroke-width': 2 }, g);
+    el('rect', { x, y, width: w, height: hh, rx: 5, fill: '#16291e', stroke: '#0a140e', 'stroke-width': 2, 'data-lit': 1 }, g);
   }
 
   const EXT_DRAW = {
@@ -2009,7 +2154,7 @@
     multimeter(g, it) {
       el('rect', { x: 0, y: 0, width: 150, height: 244, rx: 18, fill: '#f5c518', stroke: '#b48f00', 'stroke-width': 2, filter: 'url(#f-shadow)' }, g);
       el('rect', { x: 9, y: 9, width: 132, height: 226, rx: 12, fill: '#2d3238' }, g);
-      el('rect', { x: 17, y: 16, width: 116, height: 56, rx: 5, fill: '#c9d6b3', stroke: '#7c8a68', 'stroke-width': 2 }, g);
+      el('rect', { x: 17, y: 16, width: 116, height: 56, rx: 5, fill: '#c9d6b3', stroke: '#7c8a68', 'stroke-width': 2, 'data-lit': 1 }, g);
       const mode = METER_MODES.find(m => m.k === it.props.mode) || METER_MODES[0];
       txt(g, 23, 27, mode.name.toUpperCase(), { class: 'lcd', 'font-size': 8, fill: '#3a4630', 'dominant-baseline': 'central' });
       const t = txt(g, 127, 52, '0.000', { class: 'lcd', 'font-size': 20, fill: '#1d2416', 'text-anchor': 'end', 'dominant-baseline': 'central' });
@@ -2037,7 +2182,7 @@
       caseRect(g, 300, 200, '#3c4a5c');
       // live screen
       const scr = el('g', { 'data-open-scope': it.id, style: 'cursor:pointer' }, g);
-      el('rect', { x: SX - 3, y: SY - 3, width: SW + 6, height: SH + 6, rx: 6, fill: '#1b232c' }, scr);
+      el('rect', { x: SX - 3, y: SY - 3, width: SW + 6, height: SH + 6, rx: 6, fill: '#1b232c', 'data-lit': 1 }, scr);
       el('rect', { x: SX, y: SY, width: SW, height: SH, rx: 3, fill: '#0d1a14' }, scr);
       for (let i = 1; i < 10; i++) el('line', { x1: SX + i * SW / 10, y1: SY, x2: SX + i * SW / 10, y2: SY + SH, stroke: i === 5 ? '#2f6048' : '#1e3a2c', 'stroke-width': 1 }, scr);
       for (let i = 1; i < 8; i++) el('line', { x1: SX, y1: SY + i * SH / 8, x2: SX + SW, y2: SY + i * SH / 8, stroke: i === 4 ? '#2f6048' : '#1e3a2c', 'stroke-width': 1 }, scr);
@@ -2053,7 +2198,7 @@
       const ob = el('g', { 'data-open-scope': it.id, style: 'cursor:pointer' }, g);
       el('rect', { x: 219, y: 34, width: 72, height: 26, rx: 6, fill: '#2f80ed' }, ob);
       txt(ob, 255, 47, 'Controls', { class: 'ext-text', 'font-size': 11, 'font-weight': 700, fill: '#fff', 'text-anchor': 'middle', 'dominant-baseline': 'central' });
-      el('rect', { x: 219, y: 68, width: 72, height: 90, rx: 5, fill: '#16291e', stroke: '#0a140e', 'stroke-width': 1.5 }, g);
+      el('rect', { x: 219, y: 68, width: 72, height: 90, rx: 5, fill: '#16291e', stroke: '#0a140e', 'stroke-width': 1.5, 'data-lit': 1 }, g);
       const r1 = txt(g, 225, 84, '', { class: 'lcd', 'font-size': 9, fill: '#ffd84a' });
       const r2 = txt(g, 225, 104, '', { class: 'lcd', 'font-size': 9, fill: '#ffd84a' });
       const rt0 = txt(g, 225, 124, '', { class: 'lcd', 'font-size': 9, fill: '#9fc7b0' });
@@ -2141,7 +2286,7 @@
   function renderItems() {
     layerItems.innerHTML = '';
     termEls = new Map();
-    live.leds.clear(); live.meters.clear(); live.scopes.clear();
+    live.leds.clear(); live.meters.clear(); live.scopes.clear(); live.ldrs.clear();
     // off-board items first, then board parts, then wires on top
     const order = it => PartTypes[it.type].kind === 'ext' ? 0 : it.type === 'wire' ? 2 : 1;
     state.items.slice().sort((a, b) => order(a) - order(b)).forEach(it => {
@@ -2150,6 +2295,7 @@
     });
     placeLabels();
     renderProbes();
+    buildDarkScene();
     updateLive(true);
   }
   /** Move part labels so they do not sit on top of each other (tries above, below, right, left). */
@@ -2193,12 +2339,163 @@
     if (item) drawItem(layerGhost, item, Object.assign({ ghost: true, clipId: 'clip-ghost' }, opts));
   }
 
+  // =========================================================
+  // Lights off: the room goes dark, LEDs light it, LDRs see that light
+  // =========================================================
+  let lightsOff = false, torchOn = false, torchPos = null, lastLdrApply = 0;
+  const ldrSmooth = new Map();      // LDR id -> light level it sees now (%), eased like a real LDR
+  const darkHoles = $('dark-holes'), layerLight = $('layer-light');
+  const SVG_DEFS = svg.querySelector('defs');
+  function ledGrad(colour) {
+    const id = 'g-led-' + colour;
+    if (!document.getElementById(id)) {
+      const c = (LED_COLOURS[colour] || LED_COLOURS.red).hex;
+      const g = el('radialGradient', { id }, SVG_DEFS);
+      el('stop', { offset: 0, 'stop-color': c, 'stop-opacity': 0.95 }, g);
+      el('stop', { offset: 0.3, 'stop-color': c, 'stop-opacity': 0.45 }, g);
+      el('stop', { offset: 1, 'stop-color': c, 'stop-opacity': 0 }, g);
+    }
+    return 'url(#' + id + ')';
+  }
+  /** Bounding box of an element in board (world) coordinates. */
+  function worldBox(e) {
+    const bb = e.getBBox(), m = viewport.getCTM().inverse().multiply(e.getCTM());
+    const pts = [[bb.x, bb.y], [bb.x + bb.width, bb.y], [bb.x, bb.y + bb.height], [bb.x + bb.width, bb.y + bb.height]].map(([x, y]) => ({ x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f }));
+    const xs = pts.map(q => q.x), ys = pts.map(q => q.y);
+    const x0 = Math.min(...xs), y0 = Math.min(...ys), x1 = Math.max(...xs), y1 = Math.max(...ys);
+    return { x: x0, y: y0, w: x1 - x0, h: y1 - y0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+  }
+  /** Where the light comes from and which screens stay lit; rebuilt whenever the parts are redrawn. */
+  function buildDarkScene() {
+    darkHoles.innerHTML = ''; layerLight.innerHTML = '';
+    if (!lightsOff) return;
+    layerItems.querySelectorAll('[data-lit]').forEach(r => {
+      const b = worldBox(r);
+      el('rect', { x: b.x - 2, y: b.y - 2, width: b.w + 4, height: b.h + 4, rx: 5, fill: '#000', 'fill-opacity': 0.92 }, darkHoles);
+      el('rect', { x: b.x - 10, y: b.y - 10, width: b.w + 20, height: b.h + 20, rx: 14, fill: '#9fe8b8', opacity: 0.08, filter: 'url(#f-blur)' }, layerLight);
+    });
+    live.leds.forEach((refs, id) => {
+      const it = Circuit.find(state, id); if (!it) return;
+      const b = worldBox(refs.core);
+      refs.wx = b.cx; refs.wy = b.cy;
+      refs.hole = el('circle', { cx: b.cx, cy: b.cy, r: 0, fill: 'url(#g-hole)', opacity: 0 }, darkHoles);
+      refs.coreHole = el('circle', { cx: b.cx, cy: b.cy, r: 17, fill: 'url(#g-hole)', opacity: 0 }, darkHoles);
+      refs.halo = el('circle', { cx: b.cx, cy: b.cy, r: 0, fill: ledGrad(it.props.colour), opacity: 0 }, layerLight);
+    });
+    live.ldrs.forEach((refs, id) => {
+      const b = worldBox(refs.face);
+      refs.wx = b.cx; refs.wy = b.cy;
+      refs.label = layerItems.querySelector(`[data-item="${id}"] .part-label`);
+    });
+    torchEls.hole = el('circle', { cx: 0, cy: 0, r: 120, fill: 'url(#g-hole)', opacity: 0 }, darkHoles);
+    torchEls.halo = el('circle', { cx: 0, cy: 0, r: 120, fill: 'url(#g-torch)', opacity: 0 }, layerLight);
+    updateDark(0, true);
+  }
+  const torchEls = {};
+  function updateDark(dt, force) {
+    if (!lightsOff) return;
+    // LEDs: a pool of light whose size and strength follow the current
+    live.leds.forEach(refs => {
+      if (!refs.hole) return;
+      const b = refs.burnt ? 0 : (refs.b || 0);
+      // the lit LED itself shows clearly; the board around it is lit faintly and tinted with its colour
+      refs.coreHole.setAttribute('opacity', Math.min(1, 3 * b).toFixed(3));
+      refs.hole.setAttribute('r', (16 + 70 * Math.sqrt(b)).toFixed(1));
+      refs.hole.setAttribute('opacity', (0.45 * Math.min(1, 1.5 * b)).toFixed(3));
+      refs.halo.setAttribute('r', (20 + 95 * Math.sqrt(b)).toFixed(1));
+      refs.halo.setAttribute('opacity', Math.min(1, 1.6 * b).toFixed(3));
+    });
+    const torchLive = torchOn && torchPos;
+    if (torchEls.hole) {
+      torchEls.hole.setAttribute('opacity', torchLive ? 0.97 : 0);
+      torchEls.halo.setAttribute('opacity', torchLive ? 1 : 0);
+      if (torchLive) ['hole', 'halo'].forEach(k => { torchEls[k].setAttribute('cx', torchPos.x); torchEls[k].setAttribute('cy', torchPos.y); });
+    }
+    // LDRs: the room is dark, so they see only the LEDs nearby and the torch
+    let changed = false;
+    const now = performance.now();
+    live.ldrs.forEach((refs, id) => {
+      if (refs.wx == null) return;
+      let target = 0;
+      live.leds.forEach(l => {
+        if (l.wx == null || l.burnt) return;
+        const d = Math.hypot(l.wx - refs.wx, l.wy - refs.wy);
+        target += 80 * (l.b || 0) / (1 + (d / 45) * (d / 45));
+      });
+      if (torchLive) { const d = Math.hypot(torchPos.x - refs.wx, torchPos.y - refs.wy); target += 100 / (1 + (d / 70) * (d / 70)); }
+      target = clamp(target, 0, 100);
+      const prev = ldrSmooth.has(id) ? ldrSmooth.get(id) : target;
+      const L = force && !ldrSmooth.has(id) ? target : prev + (target - prev) * Math.min(1, dt / 0.25);   // a real LDR takes a moment to respond
+      ldrSmooth.set(id, L);
+      refs.glow.setAttribute('opacity', (0.55 * L / 100).toFixed(3));
+      const applied = rt.ldrLight.has(id) ? rt.ldrLight.get(id) : null;
+      if (applied == null || Math.abs(applied - L) > 0.4) {
+        if (applied == null || now - lastLdrApply > 50) { rt.ldrLight.set(id, L); changed = true; }
+      }
+      const shown = rt.ldrLight.get(id);
+      const R = Units.format(Models.ldrResistance(shown), 'Ω');
+      if (refs.label) { const t = id + '  ' + R; if (refs.label.textContent !== t) refs.label.textContent = t; }
+      const ro = document.querySelector(`[data-ldr-readout="${id}"]`);
+      if (ro) { const t = `Lights are off. Light reaching it: ${shown.toFixed(shown < 10 ? 1 : 0)}%, so its resistance is ${R}. ` + (shown < 2 ? 'It is dark.' : 'Light from LEDs and the torch counts.'); if (ro.textContent !== t) ro.textContent = t; }
+    });
+    if (changed) { lastLdrApply = now; markDirty(); }
+  }
+  function setLights(off) {
+    lightsOff = off;
+    document.body.classList.toggle('dark', off);
+    const b = $('btn-lights'); b.textContent = off ? '☀ Lights on' : '🌙 Lights off'; b.classList.toggle('on', off);
+    if (!off) { setTorch(false); rt.ldrLight.clear(); ldrSmooth.clear(); markDirty(); }
+    renderItems();
+    if (quickFor) openQuick(quickFor, true);
+    toast(off ? 'Lights off. LEDs glow and LDRs now see only the light from LEDs and the torch.' : 'Lights on.');
+  }
+  function setTorch(on) {
+    torchOn = on && lightsOff;
+    document.body.classList.toggle('torch', torchOn);
+    $('btn-torch').classList.toggle('on', torchOn);
+    $('btn-torch').textContent = torchOn ? '🔦 Torch on' : '🔦 Torch';
+  }
+  $('btn-lights').onclick = () => setLights(!lightsOff);
+  $('btn-torch').onclick = () => setTorch(!torchOn);
+  svg.addEventListener('pointermove', e => { if (torchOn) torchPos = toWorld(e); });
+  svg.addEventListener('pointerleave', () => { torchPos = null; });
+
+  /** Swap the breadboard for another size (the state remembers which one). */
+  function applyBoardSize(key) {
+    key = BreadboardModel.SIZES[key] ? key : 'medium';
+    if (board.size === key) return;
+    const nb = BreadboardModel.createBoard(key);
+    Object.keys(nb).forEach(k => { if (k !== 'layout') board[k] = nb[k]; });
+    Object.keys(L).forEach(k => delete L[k]); Object.assign(L, nb.layout);
+    layerBoard.innerHTML = ''; holeEls.clear(); labelEls.col.clear(); labelEls.row.clear();
+    drawBoard();
+    if (explainOn) drawExplain();
+    $('explain-under').style.display = explainOn ? '' : 'none';
+    $('explain-over').style.display = explainOn ? '' : 'none';
+    updateBoardSizeUI();
+  }
+  function updateBoardSizeUI() {
+    const st = $('status-board'); if (st) st.textContent = board.holes.length + '-hole breadboard (' + BreadboardModel.SIZES[board.size].name.toLowerCase() + ')';
+    document.querySelectorAll('[data-board-size]').forEach(b => b.classList.toggle('on', b.dataset.boardSize === board.size));
+  }
+  function setBoardSize(key) {
+    if (key === (state.board || 'medium')) return;
+    const nb = BreadboardModel.createBoard(key);
+    const off = state.items.filter(it => it.pins.some(p => !Circuit.isTerm(p) && !Circuit.isFree(p) && !nb.hole(p)));
+    if (off.length) { toast(`${off.map(i => i.id).join(', ')} ${off.length === 1 ? 'is' : 'are'} past column ${nb.cols}. Move or delete ${off.length === 1 ? 'it' : 'them'} first.`); updateBoardSizeUI(); return; }
+    commit(s => { s.board = key; });
+    fit();
+  }
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-board-size]'); if (b) setBoardSize(b.dataset.boardSize); });
+
   function render() {
+    applyBoardSize(state.board || 'medium');
     nets = Circuit.buildNets(board, state);
     renderItems();
     renderProps();
     renderDebug();
     if (quickFor) { if (Circuit.find(state, quickFor)) openQuick(quickFor, true); else closeQuick(); }
+    scheduleAutosave();
     $('btn-undo').disabled = !past.length;
     $('btn-redo').disabled = !future.length;
     const nParts = state.items.filter(i => PartTypes[i.type].kind === 'board').length;
@@ -2267,8 +2564,9 @@
       text = `Column ${hh.col}, row ${hh.row}. These 5 holes in column ${hh.col}, rows ${r1}–${r2}, are joined underneath. The centre gap keeps them separate from rows ${top ? 'f–j' : 'a–e'}.`;
     } else if (hh) {
       const r = board.railInfo[hh.rail];
-      title = `${r.side} ${r.sign} rail`; short = `<b>${r.side} ${r.sign} rail</b>, hole ${hh.index}: all 50 joined`;
-      text = `Hole ${hh.index} of 50 on the ${r.side.toLowerCase()} rail beside the ${r.colour === 'red' ? 'red +' : 'blue −'} line. All 50 holes along this rail are joined.`;
+      const nRail = board.strips.get(hh.strip).length;
+      title = `${r.side} ${r.sign} rail`; short = `<b>${r.side} ${r.sign} rail</b>, hole ${hh.index}: all ${nRail} joined`;
+      text = `Hole ${hh.index} of ${nRail} on the ${r.side.toLowerCase()} rail beside the ${r.colour === 'red' ? 'red +' : 'blue −'} line. All ${nRail} holes along this rail are joined.`;
     } else {
       const ti = Circuit.termInfo(state, pid);
       if (!ti) { resetInfo(); return; }
@@ -2419,11 +2717,17 @@
       case 'pot':
         focus = add(valueField('Total resistance', p.resistance, UNITS.ohm, v => setProp(it.id, 'resistance', v), [1e3, 10e3, 100e3], 'Ω'))._input;
         add(slider('Wiper position (A → B)', 0, 100, 1, Math.round(p.wiper * 100), v => v + '%', v => liveEdit(s => { Circuit.find(s, it.id).props.wiper = v / 100; })));
-        add(h('div', { class: 'hint', text: `A to wiper: ${Units.format(p.resistance * p.wiper, 'Ω')} · wiper to B: ${Units.format(p.resistance * (1 - p.wiper), 'Ω')}. You can also drag the knob on the board.` }));
+        add(h('div', { class: 'pot-read', 'data-pot-readout': it.id }, [
+          h('div', {}, [h('span', { class: 'k', text: 'A ↔ wiper' }), h('b', { class: 'aw' })]),
+          h('div', {}, [h('span', { class: 'k', text: 'wiper ↔ B' }), h('b', { class: 'wb' })])
+        ]));
+        add(h('div', { class: 'hint', text: 'Current resistance between each end and the middle leg (wiper). Turn the slider, or drag the knob on the board.' }));
+        setTimeout(refreshPotReadout, 0);
         break;
       case 'ldr':
-        add(slider('Light level', 0, 100, 1, Math.round(p.light), v => v + '%', v => liveEdit(s => { Circuit.find(s, it.id).props.light = v; })));
-        add(h('div', { class: 'hint', text: `Resistance now: ${Units.format(Models.ldrResistance(p.light), 'Ω')}. Dark is about 1 MΩ, bright light about 1 kΩ.` }));
+        add(slider(lightsOff ? 'Room light (used when the lights are on)' : 'Light level', 0, 100, 1, Math.round(p.light), v => v + '%', v => liveEdit(s => { Circuit.find(s, it.id).props.light = v; })));
+        if (lightsOff) add(h('div', { class: 'hint warn', 'data-ldr-readout': it.id }));
+        else add(h('div', { class: 'hint', text: `Resistance now: ${Units.format(Models.ldrResistance(p.light), 'Ω')}. Dark is about 1 MΩ, bright light about 1 kΩ.` }));
         break;
       case 'capacitor':
         focus = add(valueField('Capacitance', p.capacitance, UNITS.farad, v => setProp(it.id, 'capacitance', v), [10e-9, 100e-9, 1e-6, 10e-6, 100e-6, 470e-6, 1000e-6], 'F'))._input;
@@ -2434,10 +2738,23 @@
       case 'inductor':
         focus = add(valueField('Inductance', p.inductance, UNITS.henry, v => setProp(it.id, 'inductance', v), [1e-3, 10e-3, 100e-3, 1], 'H'))._input;
         break;
-      case 'led':
-        add(seg('Colour', Object.keys(LED_COLOURS).map(k => [k, LED_COLOURS[k].label]), p.colour, k => setProp(it.id, 'colour', k)));
-        add(h('div', { class: 'hint', text: `Forward drop about ${LED_COLOURS[p.colour].vf} V. The long leg (anode, +) goes to the positive side.` }));
+      case 'led': {
+        const sp = Models.ledSpec(p);
+        add(seg('Colour', Object.keys(LED_COLOURS).map(k => [k, LED_COLOURS[k].label]), p.colour,
+          k => commit(s => { const q = Circuit.find(s, it.id).props; q.colour = k; q.vf = LED_COLOURS[k].vf; })));
+        focus = add(numberField('Forward voltage (Vf)', sp.vf, 'V', v => setProp(it.id, 'vf', v), { min: 0.5, max: 12 }))._input;
+        add(numberField('Rated current (full brightness)', +(sp.irated * 1000).toFixed(3), 'mA', v => setProp(it.id, 'irated', v / 1000), { min: 0.1, max: 2000 }));
+        add(numberField('Maximum current (burns out above)', +(sp.imax * 1000).toFixed(3), 'mA', v => setProp(it.id, 'imax', v / 1000), { min: 0.1, max: 5000 }));
+        add(h('div', { class: 'quick' }, [['Standard 5 mm', 0.02, 0.03], ['Low current', 0.002, 0.005], ['High power', 0.35, 0.5]].map(([n, a, b]) =>
+          h('button', { text: n, on: { click: () => commit(s => { const q = Circuit.find(s, it.id).props; q.irated = a; q.imax = b; }) } }))));
+        if (rt.burnt.has(it.id)) add(h('div', { class: 'hint warn', text: 'This LED has burnt out: too much current went through it. Add or increase the series resistor, then press Reset to fit a new one.' }));
+        else {
+          const e = sim.eng && sim.eng.byKey(it.id), I = e ? Math.max(0, e.cur) : 0;
+          add(h('div', { class: 'hint' + (I > sp.irated ? ' warn' : ''), text: `Current now: ${fmtNum(I, 'A')} (${Math.round(I / sp.irated * 100)}% of rated).` + (I > sp.irated ? ' Too much: it will burn out above ' + fmtNum(sp.imax, 'A') + '.' : '') }));
+        }
+        add(h('div', { class: 'hint', text: `The long leg (anode, +) goes to the positive side. For a ${sp.vf} V LED at ${Units.format(sp.irated, 'A')} from 5 V, use about ${Units.format((5 - sp.vf) / sp.irated, 'Ω', 2)} in series.` }));
         break;
+      }
       case 'diode':
         add(h('div', { class: 'hint', text: 'Lets current flow from anode to cathode (the striped end) with about a 0.7 V drop, and blocks it the other way.' }));
         break;
@@ -2588,7 +2905,7 @@
   function canDuplicate(it) {
     if (!it) return false;
     const t = PartTypes[it.type];
-    return t.kind === 'ext' || !it.pins.some(p => !board.hole(p));
+    return t.kind === 'ext' || Circuit.isParked(it) || !it.pins.some(p => !board.hole(p));
   }
   // place a copy of `src` (a snapshot) at the nearest free spot; returns the new id
   function placeCopy(src) {
@@ -2610,6 +2927,19 @@
         const it = Circuit.addExt(s, src.type, pos, JSON.parse(JSON.stringify(src.props)));
         newId = it && it.id; return !!it;
       }
+      if (Circuit.isParked(src)) {      // parked part: a copy beside it, also parked
+        const q0 = Circuit.pointPos(board, s, src.pins[0]), q1 = Circuit.pointPos(board, s, src.pins[src.pins.length - 1]);
+        const vertical = Math.abs(q1.y - q0.y) > Math.abs(q1.x - q0.x);
+        for (let k = 1; k < 30; k++) {
+          const pins = Circuit.shiftPins(board, src.pins, vertical ? 50 * k : 0, vertical ? 0 : 50 * k);
+          const pts = pins.map(q => Circuit.pointPos(board, s, q));
+          const clash = s.items.some(o => Circuit.isParked(o) && o.pins.some(q => pts.some(pp => { const r = Circuit.pointPos(board, s, q); return Math.hypot(r.x - pp.x, r.y - pp.y) < 30; })));
+          if (clash) continue;
+          const it = Circuit.add(board, s, src.type, pins, JSON.parse(JSON.stringify(src.props)));
+          if (it) { newId = it.id; return true; }
+        }
+        return false;
+      }
       // board part or wire: search hole offsets, nearest first, preferring right, then down
       const cands = [];
       for (let dy = -12; dy <= 12; dy++) for (let dx = -30; dx <= 30; dx++) {
@@ -2625,7 +2955,7 @@
         return [Math.min(...pts.map(q => q.x)) - m, Math.min(...pts.map(q => q.y)) - m, Math.max(...pts.map(q => q.x)) + m, Math.max(...pts.map(q => q.y)) + m];
       };
       s.items.forEach(o => {
-        if (!o.pins.length || o.pins.some(q => !board.hole(q))) {
+        if (!o.pins.length || o.pins.some(q => !board.hole(q))) {   // instruments, wires to terminals, parked parts
           o.pins.forEach(q => { const hh = board.hole(q); if (hh) used.add(hh.strip); });
           return;
         }
@@ -2661,6 +2991,27 @@
     // the next paste continues from the copy just placed
     const it = id && Circuit.find(state, id);
     if (it) clipboard = JSON.parse(JSON.stringify(it));
+  }
+  /**
+   * Flip a part left-to-right ('h') or top-to-bottom ('v'): its legs swap places like a mirror image,
+   * so an LED or capacitor changes which way round it is.
+   */
+  function flipSelected(axis) {
+    const it = selected && Circuit.find(state, selected);
+    if (!it || PartTypes[it.type].kind !== 'board' || it.type === 'wire' || it.pins.length < 2) return;
+    const pts = pinPoints(it), n = pts.length;
+    const cx = pts.reduce((a, p) => a + p.x, 0) / n, cy = pts.reduce((a, p) => a + p.y, 0) / n;
+    const mp = pts.map(p => axis === 'h' ? { x: 2 * cx - p.x, y: p.y } : { x: p.x, y: 2 * cy - p.y });
+    let pins;
+    if (Circuit.isParked(it)) pins = mp.map(p => Circuit.freeId(p.x, p.y));
+    else pins = mp.map(p => board.holeAt(p.x, p.y));
+    if (!pins.every(Boolean) || !Circuit.canPlace(board, state, pins, it.id)) { toast('No room to flip here'); return; }
+    // which side the body is on now, mirrored, compared with the side it would be drawn on
+    const sideOf = (A, B, m) => { const a = Math.atan2(B.y - A.y, B.x - A.x); const sx = Math.sin(a), sy = -Math.cos(a); return m ? [-sx, -sy] : [sx, sy]; };
+    const S = sideOf(pts[0], pts[n - 1], it.props.mirror), Sm = axis === 'h' ? [-S[0], S[1]] : [S[0], -S[1]];
+    const S0 = sideOf(mp[0], mp[n - 1], false);
+    const mirror = Sm[0] * S0[0] + Sm[1] * S0[1] < 0;
+    commit(s => { const x = Circuit.find(s, it.id); x.pins = pins; if (mirror) x.props.mirror = true; else delete x.props.mirror; });
   }
   function rotateSelected() {
     const it = selected && Circuit.find(state, selected);
@@ -2763,6 +3114,24 @@
   // =========================================================
   let drag = null, spaceDown = false;
   const SNAP = P * 0.75;
+
+  /**
+   * Where a board part with legs at these world points would go:
+   * into holes (every leg near a free hole, same shape), or parked off the board
+   * (every leg clear of the board), or nowhere.
+   */
+  function placeLegs(pts, exceptId) {
+    const h0 = board.nearestHole(pts[0].x, pts[0].y, SNAP);
+    if (h0) {
+      const b = board.hole(h0);
+      const holes = pts.map(p => board.holeAt(b.x + Math.round((p.x - pts[0].x) / P) * P, b.y + Math.round((p.y - pts[0].y) / P) * P));
+      if (holes.every(Boolean) && Circuit.canPlace(board, state, holes, exceptId)) return holes;
+    }
+    const m = 14, offBoard = p => p.x < -m || p.x > L.width + m || p.y < -m || p.y > L.height + m;
+    if (!pts.every(offBoard)) return null;
+    const sx = Math.round(pts[0].x / 10) * 10 - pts[0].x, sy = Math.round(pts[0].y / 10) * 10 - pts[0].y;
+    return pts.map(p => Circuit.freeId(p.x + sx, p.y + sy));
+  }
 
   function nearestPoint(w, maxDist, holesOnly) {
     let best = board.nearestHole(w.x, w.y, maxDist), bd = best ? Math.hypot(board.hole(best).x - w.x, board.hole(best).y - w.y) : Infinity;
@@ -2907,13 +3276,15 @@
     }
     if (drag.kind === 'move') {
       const dx = w.x - drag.w0.x, dy = w.y - drag.w0.y;
-      const pins = Circuit.shiftPins(board, it.pins, Math.round(dx / P) * P, Math.round(dy / P) * P);
-      const ok = !!pins && Circuit.canPlace(board, state, pins, it.id);
+      const moved = pinPoints(it).map(q => ({ x: q.x + dx, y: q.y + dy }));
+      const pins = it.type === 'wire' ? Circuit.shiftPins(board, it.pins, Math.round(dx / P) * P, Math.round(dy / P) * P) : placeLegs(moved, it.id);
+      const ok = !!pins && Circuit.canPlace(board, state, pins, it.id) && !(it.type === 'wire' && pins.some(Circuit.isFree));
       drag.cand = ok ? pins : null;
       dragHide = it.id; renderItems();
-      renderGhost(it, { invalid: !ok, pts: ok ? pins.map(q => board.hole(q)) : pinPoints(it).map(q => ({ x: q.x + dx, y: q.y + dy })) });
+      renderGhost(it, { invalid: !ok, pts: ok ? pins.map(q => Circuit.pointPos(board, state, q)) : moved });
     } else if (drag.kind === 'pin') {
-      const target = nearestPoint(w, SNAP, PartTypes[it.type].kind === 'board');
+      let target = nearestPoint(w, SNAP, PartTypes[it.type].kind === 'board');
+      if (!target && Circuit.isParked(it)) target = Circuit.freeId(Math.round(w.x / 10) * 10, Math.round(w.y / 10) * 10);   // parked: bend the leg anywhere
       const pins = it.pins.slice();
       if (target) pins[drag.pin] = target;
       const ok = !!target && Circuit.canPlace(board, state, pins, it.id);
@@ -2994,7 +3365,7 @@
     }
     if (d.kind === 'move' || d.kind === 'pin') {
       if (d.cand) commit(s => Circuit.setPins(board, s, d.id, d.cand));
-      else { toast(d.kind === 'move' ? 'Every leg must go into a free hole' : 'Pick a free hole for this leg'); renderItems(); }
+      else { toast(d.kind === 'move' ? 'Put every leg in a free hole, or drop the part clear of the board' : 'Pick a free hole for this leg'); renderItems(); }
     }
   }
   window.addEventListener('pointermove', dragMove);
@@ -3054,11 +3425,6 @@
         });
         grid.appendChild(item);
       });
-      if (title === 'Basic parts') {   // jumper wire: a tool, not a part to drag
-        const wi = h('div', { class: 'pal-item tool', id: 'pal-wire', 'data-help': 'wire', title: 'Click to draw wires' }, [wirePicture(), h('div', { class: 'name', text: 'Jumper wire' })]);
-        wi.addEventListener('click', () => setTool(toolMode === 'wire' ? 'move' : 'wire'));
-        grid.appendChild(wi);
-      }
       pal.appendChild(grid);
     });
   }
@@ -3090,20 +3456,19 @@
     }
     const offs = rotOffsets(t.defaultOffsets, paletteRot);
     const mx = offs.reduce((s, o) => s + o[0], 0) / offs.length, my = offs.reduce((s, o) => s + o[1], 0) / offs.length;
-    const h0 = board.nearestHole(w.x - mx * P, w.y - my * P, SNAP);
-    let pins = null;
-    if (h0) { const b = board.hole(h0); pins = offs.map(([ox, oy]) => board.holeAt(b.x + ox * P, b.y + oy * P)); }
-    const ok = !!pins && pins.every(Boolean) && Circuit.canPlace(board, state, pins, null);
+    const raw = offs.map(([ox, oy]) => ({ x: w.x + (ox - mx) * P, y: w.y + (oy - my) * P }));
+    const pins = placeLegs(raw, null);
+    const ok = !!pins;
     drag.cand = ok ? pins : null;
     const fake = { id: Circuit.nextId(state, t.prefix), type: drag.type, pins: pins || [], props: JSON.parse(JSON.stringify(t.defaultProps)) };
-    const pts = ok ? pins.map(q => board.hole(q)) : offs.map(([ox, oy]) => ({ x: w.x + (ox - mx) * P, y: w.y + (oy - my) * P }));
+    const pts = ok ? pins.map(q => Circuit.pointPos(board, state, q)) : raw;
     renderGhost(fake, { invalid: !ok, pts });
   }
   function paletteEnd(e, d) {
     chip.style.display = 'none';
     try { d.captureEl.releasePointerCapture(d.pointerId); } catch (_) {}
     if (!overWorkspace(e)) return;
-    if (!d.cand) { toast('Drop it so every leg lands in a free hole'); return; }
+    if (!d.cand) { toast('Drop it so every leg lands in a free hole, or clear of the board to keep it aside'); return; }
     const t = PartTypes[d.type];
     let newId = null;
     commit(s => {
@@ -3113,6 +3478,8 @@
     if (newId) {
       select(newId);
       openQuick(newId);
+      const it = Circuit.find(state, newId);
+      if (Circuit.isParked(it)) toast(newId + ' is beside the board, not connected. Drag it into holes to use it.');
     }
   }
 
@@ -3177,7 +3544,7 @@
   // =========================================================
   // Simulation controller
   // =========================================================
-  const sim = { running: true, speed: 1, t: 0, net: null, eng: null, dirty: true, mem: {}, realSpeed: 1, lastOhm: 0, ohm: new Map(), meters: new Map() };
+  const sim = { running: false, speed: 1, t: 0, net: null, eng: null, dirty: true, mem: {}, realSpeed: 1, lastOhm: 0, ohm: new Map(), meters: new Map() };
   function markDirty() { sim.dirty = true; }
   /** The oscilloscope has one channel: tidy any older two-channel settings. */
   function singleChannel(it) {
@@ -3205,6 +3572,7 @@
 
   }
   function resetSim() {
+    if (rt.burnt.size) { rt.burnt.clear(); renderItems(); }
     sim.t = 0; sim.mem = {}; sim.eng = null; sim.meters.clear();
     rebuild();
     scopeRT.clear();
@@ -3313,13 +3681,24 @@
   // ---------- live visuals ----------
   let lastLcd = 0;
   function updateLive(force) {
+    let burntNow = null;
     if (sim.eng) live.leds.forEach((refs, id) => {
-      const e = sim.eng.byKey(id);
-      const I = e ? e.cur : 0;
-      const b = I > 5e-5 ? Math.pow(clamp(I / 0.015, 0, 1), 0.6) : 0;
+      if (refs.burnt) { refs.glow.setAttribute('opacity', 0); refs.core.setAttribute('opacity', 0.6); return; }
+      const e = sim.eng.byKey(id), it = Circuit.find(state, id);
+      const I = e ? e.cur : 0, sp = Models.ledSpec(it ? it.props : {});
+      const b = I > sp.irated * 0.0025 ? Math.pow(clamp(I / sp.irated, 0, 1), 0.6) : 0;
       refs.glow.setAttribute('opacity', (0.9 * b).toFixed(3));
       refs.core.setAttribute('opacity', (0.15 + 0.85 * b).toFixed(3));
+      refs.b = b;
+      if (I > sp.imax && sim.t > 0) burntNow = burntNow || [], burntNow.push(id);
     });
+    if (burntNow) {
+      burntNow.forEach(id => rt.burnt.add(id));
+      toast(burntNow.join(', ') + ' burnt out: more than its maximum current flowed. Add a resistor in series, then press Reset to fit a new LED.');
+      rebuild(); renderItems();
+      if (quickFor && burntNow.includes(quickFor)) openQuick(quickFor, true);
+      return;
+    }
     const now = performance.now();
     if (!force && now - lastLcd < 200) return;
     lastLcd = now;
@@ -3355,6 +3734,7 @@
     }
     updateSlowBadge(now);
     updateLive(false);
+    updateDark(realDt);
     scopeRT.draw();
     if (hoverPoint && now - lastHoverRefresh > 500) { lastHoverRefresh = now; refreshHoverVoltage(); }
   }
@@ -3388,6 +3768,7 @@
     b.classList.toggle('paused', !r);
   }
   $('btn-run').onclick = () => setRunning(!sim.running);
+  setRunning(false);   // the simulator opens paused: press Run to start
   $('btn-reset').onclick = () => { resetSim(); toast('Reset to time zero. Capacitors are back to their starting charge.'); };
 
   // =========================================================
@@ -3699,29 +4080,30 @@
     a.download = name; document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
-  function serialize() { return JSON.stringify({ app: 'virtual-breadboard', version: 1, speed: sim.speed, activity: currentActivity, items: state.items }, null, 1); }
+  function serialize() { return JSON.stringify({ app: 'orca-circuit-simulator', version: 2, board: state.board || 'medium', speed: sim.speed, activity: currentActivity, items: state.items }, null, 1); }
   function loadData(data, opts) {
     if (!data || !Array.isArray(data.items)) throw new Error('Not a breadboard file');
     const known = data.items.filter(it => PartTypes[it.type]);
     const before = snapshot();
-    state = { items: JSON.parse(JSON.stringify(known)) };
+    state = { items: JSON.parse(JSON.stringify(known)), board: BreadboardModel.SIZES[data.board] ? data.board : 'medium' };
     past.push(before); future.length = 0;
     selected = null; closeQuick(); rt.pressed.clear();
     (opts && opts.pressed || []).forEach(id => rt.pressed.add(id));
     if (data.speed) setSpeed(data.speed);
     sim.eng = null; sim.mem = {};
-    render(); resetSim(); setRunning(true);
+    render(); resetSim(); setRunning(!(opts && opts.paused));
     fitCircuit();
     closeScope();
   }
   function loadActivity(id) {
     const act = Activities.find(a => a.id === id);
     if (!act) return;
+    applyBoardSize('large');        // activities were laid out on the full-size board
     const built = buildActivity(board, act);
     currentActivity = id;
     closeScope();
     showActivity(act);
-    loadData({ items: built.state.items, speed: act.speed || 1 }, { pressed: built.pressed });
+    loadData({ items: built.state.items, speed: act.speed || 1, board: 'large' }, { pressed: built.pressed });
     closeModal();
   }
   function showActivity(act) {
@@ -3756,10 +4138,11 @@
     const demo = (window.Demos || []).find(d => d.id === id);
     if (!demo) return;
     const had = state.items.length;
+    applyBoardSize('medium');       // the examples are laid out on the medium board
     const built = buildDemo(board, demo);
     currentActivity = null;
     closeScope(); closeDetails();
-    loadData({ items: built.state.items, speed: 1 }, { pressed: [] });
+    loadData({ items: built.state.items, speed: 1, board: 'medium' }, { pressed: [] });
     const sc = state.items.find(i => i.type === 'scope');
     showActivity({ group: 'Instrument guide · ' + demo.inst, title: demo.title,
       html: demo.html + (sc ? '<button class="demo-btn" data-open-scope-btn="' + sc.id + '">📈 Open the big scope screen and controls</button>' : '') });
@@ -3808,7 +4191,107 @@
     });
     $('modal-back').style.display = 'flex';
   }
-  function closeModal() { $('modal-back').style.display = 'none'; }
+  function closeModal() { $('modal-back').style.display = 'none'; $('modal').classList.remove('small'); if (modalOnClose) { const f = modalOnClose; modalOnClose = null; f(); } }
+  let modalOnClose = null;
+  /** A small dialog: title, text, optional name field and buttons [[label, fn, primary]]. */
+  function dialog(title, text, buttons, field) {
+    const m = $('modal');
+    m.innerHTML = ''; m.classList.add('small');
+    m.appendChild(h('h2', { text: title }));
+    if (text) m.appendChild(h('div', { class: 'hint', style: 'font-size:15px', text }));
+    let inp = null;
+    if (field) {
+      inp = h('input', { class: 'name', type: 'text', value: field.value || '', 'aria-label': field.label || title });
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); buttons.find(b => b[2])[1](inp.value); } if (e.key === 'Escape') closeModal(); });
+      m.appendChild(inp);
+    }
+    m.appendChild(h('div', { class: 'row-btns' }, buttons.map(([label, fn, primary]) =>
+      h('button', { class: primary ? 'primary' : null, text: label, on: { click: () => fn(inp ? inp.value : undefined) } }))));
+    $('modal-back').style.display = 'flex';
+    setTimeout(() => { if (inp) { inp.focus(); inp.select(); } else { const b = m.querySelector('.row-btns .primary'); if (b) b.focus(); } }, 30);
+  }
+
+  // =========================================================
+  // Save, open and autosave
+  // =========================================================
+  let lastFileName = 'my-circuit';
+  function saveCircuit() {
+    if (!state.items.length) { toast('The board is empty: add some parts first.'); return; }
+    dialog('Save circuit', 'The circuit is saved as a small file in your Downloads folder. Open it again any time with ⤒ Open.', [
+      ['Cancel', closeModal],
+      ['⤓ Save', name => {
+        const clean = (name || '').trim().replace(/\.circuit\.json$|\.json$/i, '').replace(/[\\/:*?"<>|]+/g, '-').slice(0, 80) || 'my-circuit';
+        lastFileName = clean;
+        try {
+          const blob = new Blob([serialize()], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob); a.download = clean + '.circuit.json';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+          closeModal();
+          toast('Saved as ' + clean + '.circuit.json');
+        } catch (err) { closeModal(); toast('Could not save the file here.'); }
+      }, true]
+    ], { value: lastFileName, label: 'File name' });
+  }
+  function openCircuitText(text, fileName) {
+    let data;
+    try { data = JSON.parse(text); } catch (_) { data = null; }
+    if (!data || !Array.isArray(data.items)) { toast('That file is not a saved circuit.'); return; }
+    const had = state.items.length;
+    try {
+      closeScope(); hideActivity(); closeDetails();
+      loadData({ items: data.items, board: data.board, speed: data.speed || 1 }, { paused: true });
+    } catch (err) { toast('That file could not be opened.'); return; }
+    if (fileName) lastFileName = fileName.replace(/\.circuit\.json$|\.json$/i, '');
+    toast('Opened ' + (fileName || 'circuit') + '. Press ▶ Run to start.' + (had ? ' Ctrl+Z brings back what was there.' : ''));
+  }
+  function openFile(file) {
+    if (!file) return;
+    if (file.size > 5e6) { toast('That file is too big to be a saved circuit.'); return; }
+    const rd = new FileReader();
+    rd.onload = () => openCircuitText(String(rd.result), file.name);
+    rd.onerror = () => toast('Could not read that file.');
+    rd.readAsText(file);
+  }
+  $('btn-save').onclick = saveCircuit;
+  $('btn-open').onclick = () => { $('file-open').value = ''; $('file-open').click(); };
+  $('file-open').addEventListener('change', e => openFile(e.target.files[0]));
+  // drop a saved file onto the workspace
+  mainEl.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); mainEl.classList.add('drop-over'); } });
+  mainEl.addEventListener('dragleave', e => { if (!mainEl.contains(e.relatedTarget)) mainEl.classList.remove('drop-over'); });
+  mainEl.addEventListener('drop', e => { mainEl.classList.remove('drop-over'); if (e.dataTransfer && e.dataTransfer.files.length) { e.preventDefault(); openFile(e.dataTransfer.files[0]); } });
+
+  // autosave: the latest circuit is kept in this browser, in case the page closes
+  const AUTOSAVE_KEY = 'orca-circuit-autosave';
+  let autosaveReady = false, autosaveTimer = null;
+  function scheduleAutosave() {
+    if (!autosaveReady) return;
+    clearTimeout(autosaveTimer);
+    autosaveTimer = setTimeout(() => {
+      try {
+        if (state.items.length) localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({ savedAt: Date.now(), data: JSON.parse(serialize()) }));
+        else localStorage.removeItem(AUTOSAVE_KEY);
+      } catch (_) {}
+    }, 700);
+  }
+  function offerRestore() {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(AUTOSAVE_KEY) || 'null'); } catch (_) { saved = null; }
+    if (!saved || !saved.data || !Array.isArray(saved.data.items) || !saved.data.items.length) { autosaveReady = true; return; }
+    const n = saved.data.items.length, mins = Math.round((Date.now() - (saved.savedAt || Date.now())) / 60000);
+    const ago = mins < 1 ? 'just now' : mins < 60 ? mins + ' min ago' : mins < 1440 ? Math.round(mins / 60) + ' h ago' : Math.round(mins / 1440) + ' days ago';
+    const fresh = () => { try { localStorage.removeItem(AUTOSAVE_KEY); } catch (_) {} autosaveReady = true; };
+    modalOnClose = fresh;       // closing the dialog any other way starts fresh too
+    dialog('Continue your last circuit?', `This browser kept the circuit you were building (${n} item${n === 1 ? '' : 's'}, ${ago}).`, [
+      ['Start fresh', () => closeModal()],
+      ['Continue', () => {
+        modalOnClose = null; closeModal();
+        try { loadData({ items: saved.data.items, board: saved.data.board, speed: saved.data.speed || 1 }, { paused: true }); past.length = 0; render(); } catch (_) {}
+        autosaveReady = true; scheduleAutosave();
+      }, true]
+    ]);
+  }
   $('btn-activities').onclick = openModal;
   $('modal-back').addEventListener('click', e => { if (e.target === $('modal-back')) closeModal(); });
 
@@ -3825,11 +4308,14 @@
 
   window.addEventListener('keydown', e => {
     if (e.target.matches && e.target.matches('input, textarea, select')) return;
+    if ($('modal-back').style.display === 'flex') { if (e.key === 'Escape') closeModal(); return; }   // a dialog is open
     const mod = e.ctrlKey || e.metaKey;
     if (mod && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
     if (mod && (e.key === 'y' || e.key === 'Y')) { e.preventDefault(); redo(); return; }
     if (mod && (e.key === 'c' || e.key === 'C')) { if (selected && !drag) { e.preventDefault(); copyItem(selected); } return; }
     if (mod && (e.key === 'v' || e.key === 'V')) { if (clipboard && !drag) { e.preventDefault(); pasteClipboard(); } return; }
+    if (mod && (e.key === 's' || e.key === 'S')) { e.preventDefault(); saveCircuit(); return; }
+    if (mod && (e.key === 'o' || e.key === 'O')) { e.preventDefault(); $('btn-open').click(); return; }
     if (mod && (e.key === 'd' || e.key === 'D')) { e.preventDefault(); if (selected && !drag) duplicateItem(selected); return; }
     if (mod) return;
     if (e.key === ' ') { spaceDown = true; e.preventDefault(); return; }
@@ -3840,6 +4326,10 @@
     else if (e.key === 'Delete' || e.key === 'Backspace') { if (!drag) { e.preventDefault(); deleteSelected(); } }
     else if (e.key === '[') togglePanel('left');
     else if (e.key === 'w' || e.key === 'W') { if (!drag) setTool(toolMode === 'wire' ? 'move' : 'wire'); }
+    else if (e.key === 'h' || e.key === 'H') { if (!drag) flipSelected('h'); }
+    else if (e.key === 'l' || e.key === 'L') { setLights(!lightsOff); }
+    else if (e.key === 't' || e.key === 'T') { if (lightsOff) setTorch(!torchOn); }
+    else if (e.key === 'v' || e.key === 'V') { if (!drag) flipSelected('v'); }
     else if (e.key === 'Escape' && (ctxMenu.style.display === 'block' || dpop.style.display === 'block')) { closeCtx(); closeDetails(); }
     else if (e.key === 'Escape') {
       if (drag || draft || toolMode === 'wire') {
@@ -3921,6 +4411,10 @@
       const items = [];
       items.push(menuItem('✏️', t.kind === 'ext' || it.type === 'wire' ? 'Settings' : 'Change value', () => openQuick(id)));
       if (t.kind === 'board' && it.pins.length > 1) items.push(menuItem('⟳', 'Rotate', rotateSelected, { key: 'R' }));
+      if (t.kind === 'board' && it.type !== 'wire' && it.pins.length > 1) {
+        items.push(menuItem('⇆', 'Flip horizontal', () => flipSelected('h'), { key: 'H' }));
+        items.push(menuItem('⇅', 'Flip vertical', () => flipSelected('v'), { key: 'V' }));
+      }
       if (it.type === 'wire' && (it.props.path || []).length) items.push(menuItem('↔', 'Straighten wire', () => setProp(id, 'path', [])));
       if (it.type === 'button') items.push(menuItem('👆', rt.pressed.has(id) ? 'Release' : 'Press (stay pressed)', () => togglePress(id)));
       if (it.type === 'scope') items.push(menuItem('📈', 'Open scope controls', () => openScope(id)));
@@ -3959,6 +4453,7 @@
   function closeDetails() { detailsFor = null; dpop.style.display = 'none'; dpop.dataset.moved = ''; clearHL(); }
   makeDraggable(dpop, '.grab, .grip', true);
   function legInfo(pid) {
+    if (Circuit.isFree(pid)) return { where: '', free: true, others: [], via: [] };
     const net = nets.netOf(pid);
     const others = net ? net.pins.filter(p => p.point !== pid).map(p => pinName(p.item, p.pin)) : [];
     const root = nets.rootOf(pid);
@@ -4006,7 +4501,7 @@
       const li = legInfo(pt.pid);
       const row = h('div', { class: 'leg' }, [
         h('div', { class: 't', text: pt.name }),
-        h('div', { class: 'c', text: 'In ' + li.where + (li.via.length ? ', joined by wire to ' + li.via.join(', ') : '') }),
+        h('div', { class: 'c', text: li.free ? 'Beside the board, not plugged in' : 'In ' + li.where + (li.via.length ? ', joined by wire to ' + li.via.join(', ') : '') }),
         h('div', { html: li.others.length ? 'Connected to: ' + li.others.map(o => '<b>' + esc(o) + '</b>').join(', ') : '<span class="c">Nothing else is connected here.</span>' })
       ]);
       row.addEventListener('mouseenter', () => { const n = nets.netOf(pt.pid); applyHL(nets.pointsConnectedTo(pt.pid), board.hole(pt.pid) ? pt.pid : null, n ? n.wires : []); });
@@ -4092,6 +4587,7 @@
   if (window.innerWidth < 900 || (window.matchMedia && matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches)) $('small-screen').style.display = 'flex';
   $('small-ok').onclick = () => { $('small-screen').style.display = 'none'; };
   drawBoard();
+  updateBoardSizeUI();
   $('btn-explain').onclick = () => setExplain(!explainOn);
   $('explain-card').addEventListener('toggle', () => setExplain($('explain-card').open));
   buildPalette();
@@ -4099,6 +4595,7 @@
   render();
   fit();
   requestAnimationFrame(loop);
+  setTimeout(offerRestore, 60);
 
   // Exposed for testing in the browser console.
   window.App = {
@@ -4106,7 +4603,7 @@
     get state() { return state; }, get nets() { return nets; }, get selected() { return selected; }, get sim() { return sim; },
     get scope() { return scopeRT; },
     commit, undo, redo, select, render, loadActivity, loadData, serialize, meterValue, pointVoltage, advance, resetSim, setRunning, setSpeed,
-    press(id, down) { if (down) rt.pressed.add(id); else rt.pressed.delete(id); renderItems(); markDirty(); },
+    rt, press(id, down) { if (down) rt.pressed.add(id); else rt.pressed.delete(id); renderItems(); markDirty(); },
     openQuick, openScope,
     scopeMeasure() { scopeRT.capture(); const it = scopeRT.scope(); if (it && scopeRT.frame) drawScope(it, scopeRT.frame); return scopeRT.lastMeas; }
   };
