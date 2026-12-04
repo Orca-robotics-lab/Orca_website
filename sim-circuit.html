@@ -266,6 +266,8 @@
   .modal h2 { margin: 0 0 4px; }
   #scope-ctl button.autoset { background: #E87722; color: #fff; border-color: #E87722; font-weight: 700; margin-left: auto; }
   #scope-ctl button.autoset:hover { background: #c9621a; }
+  .tr-presets { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .tr-presets button.on { background: #111; color: #fff; border-color: #111; }
   .modal.small { width: min(440px, 92vw); }
   .modal .row-btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
   .modal .row-btns button { height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font-size: 15px; cursor: pointer; }
@@ -851,10 +853,10 @@
     },
     transformer: {
       name: 'Transformer', prefix: 'TR', kind: 'ext', w: 210, h: 160,
-      defaultProps: { vin: 230, freq: 50, np: 230, ns: 24 },
+      defaultProps: { vin: 230, freq: 50, np: 230, ns: 24 },   // 12-0-12 V
       terms: [{ k: 's1', x: 188, y: 36, c: 'red', label: 'S1' }, { k: 'ct', x: 188, y: 80, c: 'black', label: 'CT' },
               { k: 's2', x: 188, y: 124, c: 'red', label: 'S2' }],
-      valueText: p => p.np + ' : ' + p.ns + ' turns'
+      valueText: p => { const v = Number((p.vin * p.ns / p.np / 2).toPrecision(3)); return v + '-0-' + v + ' V'; }
     },
     multimeter: {
       name: 'Multimeter', prefix: 'M', kind: 'ext', w: 150, h: 244, defaultProps: { mode: 'VDC' }, terms: [],
@@ -1577,7 +1579,7 @@
 
   // ---------- Oscilloscope ----------
   add('Oscilloscope', 'demo-scope', 'Seeing a transformer\'s output on the scope',
-    `<p>The transformer turns 230 V mains into <b>12 V RMS</b> (230 : 12 turns). Its S1–S2 output drives a 1 kΩ load across the centre gap.</p>
+    `<p>The transformer turns 230 V mains into <b>12 V RMS</b> (a 6-0-6 V transformer: 6 V on each side of the centre tap). Its S1–S2 output drives a 1 kΩ load across the centre gap.</p>
     <ol>
       <li><b>S2</b> goes to the − rail (0 V). <b>S1</b> feeds column 6.</li>
       <li>The scope's <b>CH1</b> probe is on column 6, so it shows the voltage of S1 measured from the − rail.</li>
@@ -2149,7 +2151,7 @@
       txt(g, 8, 20, `${p.vin} V ~ ${p.freq} Hz in`, { class: 'ext-text', 'font-size': 11, 'font-weight': 700, fill: '#cfd8e3' });
       txt(g, 58, 141, 'Primary', { class: 'ext-text', 'font-size': 9, fill: '#cfd8e3', 'text-anchor': 'middle' });
       txt(g, 132, 141, 'Secondary', { class: 'ext-text', 'font-size': 9, fill: '#cfd8e3', 'text-anchor': 'middle' });
-      txt(g, 95, 154, `${p.np} : ${p.ns} turns`, { class: 'ext-text', 'font-size': 11, 'font-weight': 700, fill: '#ffd38a', 'text-anchor': 'middle' });
+      txt(g, 95, 154, trRating(p), { class: 'ext-text', 'font-size': 11, 'font-weight': 700, fill: '#ffd38a', 'text-anchor': 'middle' });
       post(g, 188, 36, 'red', it.id + '.s1', 'S1', [0, -19]);
       post(g, 188, 80, 'black', it.id + '.ct', 'CT', [-22, 0]);
       post(g, 188, 124, 'red', it.id + '.s2', 'S2', [0, 20]);
@@ -2794,14 +2796,22 @@
         add(numberField('DC offset', p.offset, 'V', v => setProp(it.id, 'offset', v), { min: -50, max: 50 }));
         add(h('div', { class: 'hint', text: `Peak-to-peak ${Units.format(2 * p.amp, 'V')}. Up to 100 kHz.` }));
         break;
-      case 'transformer':
+      case 'transformer': {
+        const half = p.vin * p.ns / p.np / 2;
+        add(h('label', { class: 'l', text: 'Standard transformer (230 V in)' }));
+        add(h('div', { class: 'quick tr-presets' }, TR_PRESETS.map(v =>
+          h('button', { class: Math.abs(half - v) < 1e-6 && p.vin === 230 ? 'on' : null, text: `${v}-0-${v}`,
+            title: `${v} V – 0 – ${v} V: ${2 * v} V across S1–S2, ${v} V from each end to CT`,
+            on: { click: () => commit(s => { const q = Circuit.find(s, it.id).props; q.vin = 230; q.freq = 50; q.np = 230; q.ns = 2 * v; }) } }))));
+        add(h('div', { class: 'hint', text: 'Or set your own below.' }));
         add(numberField('Primary turns', p.np, '', v => setProp(it.id, 'np', v), { min: 1 }));
         add(numberField('Secondary turns', p.ns, '', v => setProp(it.id, 'ns', v), { min: 0 }));
         add(numberField('Input voltage (RMS)', p.vin, 'V', v => setProp(it.id, 'vin', v), { min: 0, max: 1000 }));
         add(numberField('Input frequency', p.freq, 'Hz', v => setProp(it.id, 'freq', v), { min: 1, max: 1000 }));
         { const vs = p.vin * p.ns / p.np;
-          add(h('div', { class: 'hint', html: `Turns ratio ${Number((p.np / p.ns).toPrecision(4))} : 1.<br>S1–S2: <b>${fmtNum(vs, 'V')} RMS</b> · S1–CT and CT–S2: <b>${fmtNum(vs / 2, 'V')} RMS</b> each.` })); }
+          add(h('div', { class: 'hint', html: `Turns ratio ${Number((p.np / p.ns).toPrecision(4))} : 1.<br>S1–S2: <b>${fmtNum(vs, 'V')} RMS</b> · S1–CT and CT–S2: <b>${fmtNum(vs / 2, 'V')} RMS</b> each.<br>Peak S1–S2: ${fmtNum(vs * Math.SQRT2, 'V')}.` })); }
         break;
+      }
       case 'multimeter':
         add(seg('Measure', METER_MODES.map(m => [m.k, m.label + ' ' + m.name]), p.mode, k => setProp(it.id, 'mode', k)));
         { const r = add(h('div', { class: 'readout', text: '—' })); r.dataset.meterReadout = it.id; }
@@ -4187,6 +4197,13 @@
     a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
     a.download = name; document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  const TR_PRESETS = [6, 9, 12, 15, 18, 24];
+  /** How a transformer is sold: "12-0-12 V" (centre-tapped secondary, RMS). */
+  function trRating(p) {
+    const half = p.vin * p.ns / p.np / 2;
+    const n = Number(half.toPrecision(3));
+    return `${n}-0-${n} V`;
   }
   function serialize() { return JSON.stringify({ app: 'orca-circuit-simulator', version: 2, board: state.board || 'medium', speed: sim.speed, activity: currentActivity, items: state.items }, null, 1); }
   function loadData(data, opts) {
