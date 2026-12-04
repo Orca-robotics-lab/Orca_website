@@ -3568,8 +3568,9 @@
       meters: state.items.filter(i => i.type === 'multimeter').map(it => ({
         it, red: nodeOf(it.probes.red), black: nodeOf(it.probes.black), am: sim.eng.byKey('AM:' + it.id)
       })),
-      scope: (() => { const it = scopeRT.scope(); return it ? { it, n: [[nodeOf(it.probes.ch1), nodeOf(it.probes.ch1ref)], [nodeOf(it.probes.ch2), nodeOf(it.probes.ch2ref)]] } : null; })()
+      scopes: state.items.filter(i => i.type === 'scope').map(it => ({ it, rt: rtFor(it.id), n: [[nodeOf(it.probes.ch1), nodeOf(it.probes.ch1ref)], [nodeOf(it.probes.ch2), nodeOf(it.probes.ch2ref)]] }))
     };
+    [...scopeRTs.keys()].forEach(id => { if (!Circuit.find(state, id)) scopeRTs.delete(id); });   // scopes that were removed
     sim.dirty = false;
     sim.lastOhm = 0;
 
@@ -3578,7 +3579,7 @@
     if (rt.burnt.size) { rt.burnt.clear(); renderItems(); }
     sim.t = 0; sim.mem = {}; sim.eng = null; sim.meters.clear();
     rebuild();
-    scopeRT.clear();
+    scopeRTs.forEach(r => r.clear());
     updateLive(true);
   }
   function pointVoltage(pid) {
@@ -3595,7 +3596,8 @@
     sim.eng.step(dt);
     sim.t = sim.eng.t;
     sampleMeters(dt);
-    scopeRT.sample();
+    const scs = sim.plan.scopes;
+    for (let i = 0; i < scs.length; i++) scs[i].rt.sample(scs[i]);
   }
   /** Advance simulated time (used by the frame loop and by tests). */
   function advance(simSeconds, budgetMs) {
@@ -3738,7 +3740,7 @@
     updateSlowBadge(now);
     updateLive(false);
     updateDark(realDt);
-    scopeRT.draw();
+    drawAllScopes();
     if (hoverPoint && now - lastHoverRefresh > 500) { lastHoverRefresh = now; refreshHoverVoltage(); }
   }
   let lastHoverRefresh = 0, slowShown = false, lastBadge = 0;
@@ -3782,20 +3784,39 @@
   const VDIVS = [1e-3, 2e-3, 5e-3, 10e-3, 20e-3, 50e-3, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50];
   let scopeId = null;
   const CAP = 12000;
-  const scopeRT = {
+  // Each oscilloscope keeps its own memory, trigger and run/stop state.
+  const scopeRTs = new Map();
+  function rtFor(id) {
+    let r = scopeRTs.get(id);
+    if (!r) { r = makeScopeRT(id); r.clear(); scopeRTs.set(id, r); }
+    return r;
+  }
+  /** The scope shown in the big window (or the first one on the board). */
+  function currentScopeId() {
+    if (scopeId && Circuit.find(state, scopeId)) return scopeId;
+    const f = state.items.find(i => i.type === 'scope');
+    return f ? f.id : null;
+  }
+  const NO_SCOPE = { count: 0, running: false, frame: null, lastMeas: null, clear() {}, capture() {}, draw() {}, scope() { return null; }, get() { return 0; } };
+  // scopeRT always means the runtime of the current scope
+  const scopeRT = new Proxy({}, {
+    get: (_, k) => { const id = currentScopeId(); return (id ? rtFor(id) : NO_SCOPE)[k]; },
+    set: (_, k, v) => { const id = currentScopeId(); if (id) rtFor(id)[k] = v; return true; }
+  });
+  function makeScopeRT(id) { return {
+    id,
     t: new Float64Array(CAP), a: new Float64Array(CAP), b: new Float64Array(CAP), head: 0, count: 0,
     last: -1, hp: [{ y: 0, x: 0 }, { y: 0, x: 0 }], running: true, single: false, frame: null, lastTrig: -Infinity,
     clear() { this.head = 0; this.count = 0; this.last = -1; this.frame = null; this.lastTrig = -Infinity; this.hp = [{ y: 0, x: 0, t: null }, { y: 0, x: 0, t: null }]; },
     get(i) { const k = (this.head - this.count + i + CAP) % CAP; return k; },
-    scope() { return scopeId ? Circuit.find(state, scopeId) : state.items.find(i => i.type === 'scope'); },
+    scope() { return Circuit.find(state, this.id); },
     chanValue(it, c) {
       const tipP = it.probes[c ? 'ch2' : 'ch1'], ref = it.probes[c ? 'ch2ref' : 'ch1ref'];
       if (!tipP) return NaN;
       const v = pointVoltage(tipP), r = ref ? pointVoltage(ref) : 0;
       return (v == null ? 0 : v) - (r == null ? 0 : r);
     },
-    sample() {
-      const pl = sim.plan && sim.plan.scope;
+    sample(pl) {
       if (!pl || !this.running) return;
       const it = pl.it, sp = it.props, spacing = 10 * sp.tdiv / 1000;
       if (this.last >= 0 && sim.t - this.last < spacing && sim.t >= this.last) return;
@@ -3854,10 +3875,11 @@
       const it = this.scope();
       if (!it) return;
       if (this.running) this.capture();
-      if (scopeWin.style.display === 'block') drawScope(it, this.frame);
-      drawMiniScope(it, this.frame);
+      if (scopeWin.style.display === 'block' && currentScopeId() === this.id) drawScope(it, this.frame);
+      drawMiniScope(it, this.frame, this);
     }
-  };
+  }; }
+  function drawAllScopes() { state.items.forEach(it => { if (it.type === 'scope') rtFor(it.id).draw(); }); }
 
   function drawScope(it, frame) {
     const sp = it.props, W = canvas.width, H = canvas.height, dx = W / 10, dy = H / 8;
@@ -3935,7 +3957,7 @@
   }
 
   /** Live traces on the small screen built into the oscilloscope picture. */
-  function drawMiniScope(it, frame) {
+  function drawMiniScope(it, frame, srt) {
     const r = live.scopes.get(it.id);
     if (!r) return;
     const sp = it.props, sweep = 10 * sp.tdiv;
@@ -3960,7 +3982,7 @@
     setT(r.r1, txtOf(0)); setT(r.r2, sp.ch[0].coupling + ' coupled');
     setT(r.rt, Units.format(sp.tdiv, 's') + '/div');
     setT(r.rtr, `T ${sp.trigSlope === 'rise' ? '↗' : '↘'} ${Units.format(sp.trigLevel, 'V')}`);
-    setT(r.status, scopeRT.running ? '' : 'STOPPED');
+    setT(r.status, (srt || scopeRT).running ? '' : 'STOPPED');
   }
 
   /**
