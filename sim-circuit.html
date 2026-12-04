@@ -400,8 +400,8 @@
       <li><b>Measure:</b> drag the meter or scope probes onto any hole or terminal.</li>
       <li><b>Buttons:</b> hold the mouse on the button cap.</li>
       <li><b>Save / Open:</b> <b>⤓ Save</b> (<span class="kbd">Ctrl+S</span>) downloads your circuit as a file. <b>⤒ Open</b> (<span class="kbd">Ctrl+O</span>) or dropping the file on the board loads it again. Your last circuit is also kept in this browser in case the page closes.</li>
-      <li><span class="kbd">R</span> rotate, <span class="kbd">H</span> / <span class="kbd">V</span> flip horizontal / vertical, <span class="kbd">Del</span> delete, <span class="kbd">Ctrl+Z</span> undo, <span class="kbd">Ctrl+Y</span> redo.</li>
-      <li><b>Pan:</b> drag empty space or hold <span class="kbd">Space</span>. <b>Zoom:</b> mouse wheel.</li>
+      <li><span class="kbd">Space</span> or <span class="kbd">R</span> rotate (also while dragging a new part), <span class="kbd">H</span> / <span class="kbd">V</span> flip horizontal / vertical, <span class="kbd">Del</span> delete, <span class="kbd">Ctrl+Z</span> undo, <span class="kbd">Ctrl+Y</span> redo.</li>
+      <li><b>Pan:</b> drag empty space, or hold <span class="kbd">Space</span> and drag. <b>Zoom:</b> mouse wheel.</li>
     </ul>
   </details>
   <details class="card" id="inst-card">
@@ -3137,7 +3137,7 @@
   // =========================================================
   // Pointer interaction
   // =========================================================
-  let drag = null, spaceDown = false;
+  let drag = null, spaceDown = false, spaceUsed = false;
   const SNAP = P * 0.75;
 
   /**
@@ -3182,7 +3182,7 @@
     const T = e.target;
     const at = sel => T.closest && T.closest(sel);
     if (draft && e.button === 0 && !spaceDown) { draftClick(w); return; }
-    if (e.button === 1 || spaceDown) drag = Object.assign(base, { kind: 'pan', tx: view.tx, ty: view.ty, keepSelection: true });
+    if (e.button === 1 || spaceDown) { if (spaceDown) spaceUsed = true; drag = Object.assign(base, { kind: 'pan', tx: view.tx, ty: view.ty, keepSelection: true }); }
     else if (at('[data-bend]') && at('[data-item]')) {
       const id = at('[data-item]').dataset.item;
       drag = Object.assign(base, { kind: 'bend', id, index: +at('[data-bend]').dataset.bend, path0: JSON.parse(JSON.stringify(Circuit.find(state, id).props.path || [])) });
@@ -4443,7 +4443,13 @@
     if (mod && (e.key === 'o' || e.key === 'O')) { e.preventDefault(); $('btn-open').click(); return; }
     if (mod && (e.key === 'd' || e.key === 'D')) { e.preventDefault(); if (selected && !drag) duplicateItem(selected); return; }
     if (mod) return;
-    if (e.key === ' ') { spaceDown = true; e.preventDefault(); return; }
+    if (e.key === ' ') {           // tap Space to rotate; hold Space and drag to pan
+      e.preventDefault();
+      if (e.repeat) return;
+      if (drag && drag.kind === 'palette') { paletteRot = (paletteRot + 1) % 4; if (drag.lastEvent) paletteMove(drag.lastEvent); return; }
+      spaceDown = true; spaceUsed = false;
+      return;
+    }
     if (e.key === 'r' || e.key === 'R') {
       if (drag && drag.kind === 'palette') { paletteRot = (paletteRot + 1) % 4; if (drag.lastEvent) paletteMove(drag.lastEvent); }
       else if (!drag) rotateSelected();
@@ -4471,7 +4477,13 @@
     else if (e.key === 'f' || e.key === 'F') { state.items.length ? fitCircuit() : fit(); }
     else if (e.key === '0') actualSize();
   });
-  window.addEventListener('keyup', e => { if (e.key === ' ') spaceDown = false; });
+  window.addEventListener('keyup', e => {
+    if (e.key !== ' ') return;
+    if (e.target.matches && e.target.matches('input, textarea, select')) { spaceDown = false; return; }
+    e.preventDefault();
+    if (spaceDown && !spaceUsed && !drag && $('modal-back').style.display !== 'flex') rotateSelected();
+    spaceDown = false;
+  });
 
   // ---------- tools: Move (default) and Wire ----------
   let toolMode = 'move';
@@ -4535,7 +4547,7 @@
       select(id);
       const items = [];
       items.push(menuItem('✏️', t.kind === 'ext' || it.type === 'wire' ? 'Settings' : 'Change value', () => openQuick(id)));
-      if (t.kind === 'board' && it.pins.length > 1) items.push(menuItem('⟳', 'Rotate', rotateSelected, { key: 'R' }));
+      if (t.kind === 'board' && it.pins.length > 1) items.push(menuItem('⟳', 'Rotate', rotateSelected, { key: 'Space' }));
       if (t.kind === 'board' && it.type !== 'wire' && it.pins.length > 1) {
         items.push(menuItem('⇆', 'Flip horizontal', () => flipSelected('h'), { key: 'H' }));
         items.push(menuItem('⇅', 'Flip vertical', () => flipSelected('v'), { key: 'V' }));
