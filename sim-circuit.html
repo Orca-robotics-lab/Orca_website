@@ -264,6 +264,8 @@
   .modal-back { position: fixed; inset: 0; background: rgba(15,22,30,.45); z-index: 60; display: none; align-items: center; justify-content: center; }
   .modal { background: #fff; border-radius: 16px; width: min(900px, 92vw); max-height: 86vh; overflow-y: auto; padding: 18px 22px; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
   .modal h2 { margin: 0 0 4px; }
+  #scope-ctl button.autoset { background: #E87722; color: #fff; border-color: #E87722; font-weight: 700; margin-left: auto; }
+  #scope-ctl button.autoset:hover { background: #c9621a; }
   .modal.small { width: min(440px, 92vw); }
   .modal .row-btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
   .modal .row-btns button { height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font-size: 15px; cursor: pointer; }
@@ -449,7 +451,8 @@
       </ol>
       <ul>
         <li><b>Time/div:</b> time across one grid square. Make it smaller to zoom in on a fast wave. A few cycles across the screen is a good view: for 1 kHz, try 0.5 ms/div.</li>
-        <li><b>Volts/div:</b> voltage per grid square for each channel. Pick it so the wave fills most of the screen height. <b>Pos</b> moves the trace up or down.</li>
+        <li><b>⚡ Auto set:</b> fits the wave on the screen for you: Volts/div, position, Time/div and trigger. Use it when the trace is off the screen or too small.</li>
+        <li><b>Volts/div:</b> voltage per grid square. Pick it so the wave fills most of the screen height. <b>Pos</b> moves the trace up or down.</li>
         <li><b>DC / AC coupling:</b> DC shows the full voltage. AC removes the steady part so you can see a small ripple sitting on a large DC level.</li>
         <li><b>Trigger:</b> keeps the wave still on the screen by starting each sweep where the wave crosses the <b>level</b>, rising or falling. If the trace drifts, set the level inside the wave's range.</li>
         <li><b>Auto / Normal:</b> Auto always draws, even with no trigger. Normal waits for a trigger. <b>Single</b> captures one sweep and freezes it; <b>Stop</b>/<b>Run</b> pauses the display.</li>
@@ -3885,6 +3888,14 @@
         mx = Math.max(mx, v); mn = Math.min(mn, v); s += v; s2 += v * v; n++;
       });
       ctx.stroke();
+      if (n && (yOf(mx) < -2 || yOf(mn) > H + 2)) {      // part of the wave is off the screen: say so
+        const up = yOf(mx) < -2, down = yOf(mn) > H + 2;
+        const msg = (up && down ? '▲▼ Wave is off the screen' : up ? '▲ Wave goes above the screen' : '▼ Wave goes below the screen') + ' · press ⚡ Auto set';
+        ctx.font = 'bold 12px Arial';
+        const tw = ctx.measureText(msg).width;
+        ctx.fillStyle = 'rgba(180,40,30,.9)'; ctx.fillRect(W / 2 - tw / 2 - 10, up ? 6 : H - 30, tw + 20, 24);
+        ctx.fillStyle = '#fff'; ctx.fillText(msg, W / 2 - tw / 2, up ? 23 : H - 13);
+      }
       if (n) {
         const mean = s / n;
         let crossings = [], prev = null;
@@ -3952,6 +3963,50 @@
     setT(r.status, scopeRT.running ? '' : 'STOPPED');
   }
 
+  /**
+   * Auto set, like the AUTOSET key on a real scope: picks Volts/div, position, Time/div and
+   * trigger level so the CH1 signal fits the screen. If too few cycles are in memory it
+   * zooms out in time and looks again.
+   */
+  function autoSet(tries) {
+    tries = tries || 0;
+    const it = scopeRT.scope();
+    if (!it) return;
+    if (!it.probes.ch1) { toast('Put the CH1 probe on a point first.'); return; }
+    if (!sim.running) { toast('Press ▶ Run first, then Auto set.'); return; }
+    if (!scopeRT.running) { scopeRT.running = true; scopeRT.single = false; }
+    const sp = it.props;
+    const T = [], V = [];
+    for (let i = 0; i < scopeRT.count; i++) { const k = scopeRT.get(i); if (isFinite(scopeRT.a[k])) { T.push(scopeRT.t[k]); V.push(scopeRT.a[k]); } }
+    if (V.length < 300) { if (tries < 12) setTimeout(() => autoSet(tries + 1), 120); return; }
+    let mx = -Infinity, mn = Infinity, sum = 0;
+    V.forEach(v => { mx = Math.max(mx, v); mn = Math.min(mn, v); sum += v; });
+    const mean = sum / V.length, pp = mx - mn;
+    // rising crossings of the middle level, with a little hysteresis
+    const mid = (mx + mn) / 2, hy = pp * 0.1, rises = [];
+    let armed = false;
+    for (let i = 0; i < V.length; i++) { if (V[i] < mid - hy) armed = true; else if (armed && V[i] > mid + hy) { rises.push(T[i]); armed = false; } }
+    const span = T[T.length - 1] - T[0];
+    if (pp > 1e-3 && rises.length < 3 && sp.tdiv < 0.05 && tries < 8) {      // not enough cycles seen: zoom out in time and look again
+      const i = TDIVS.findIndex(t => t >= sp.tdiv * 10);
+      scopeSet(p => { p.tdiv = TDIVS[i < 0 ? TDIVS.length - 1 : i]; }, true);
+      toast('Auto set: looking for the signal…');
+      setTimeout(() => autoSet(tries + 1), 350);
+      return;
+    }
+    const period = rises.length >= 2 ? (rises[rises.length - 1] - rises[0]) / (rises.length - 1) : null;
+    const tdiv = period ? (TDIVS.find(t => 10 * t >= 2.5 * period) || TDIVS[TDIVS.length - 1]) : (span > 0 ? sp.tdiv : 1e-3);
+    const vdiv = VDIVS.find(v => Math.max(pp, Math.abs(mx), Math.abs(mn)) / v <= 6.5 && pp / v <= 6) || VDIVS[VDIVS.length - 1];
+    const centre = (mx + mn) / 2;
+    const fitsAroundZero = Math.max(Math.abs(mx), Math.abs(mn)) / vdiv <= 3.6;
+    const pos = fitsAroundZero ? 0 : clamp(-centre / vdiv, -8, 8);
+    scopeSet(p => {
+      p.tdiv = tdiv; p.ch[0].vdiv = vdiv; p.ch[0].pos = Math.round(pos * 10) / 10;
+      p.trigSrc = 0; p.trigSlope = 'rise'; p.trigLevel = +(pp > 1e-3 ? mid : mean).toPrecision(3); p.mode = 'auto';
+    }, true);
+    toast(`Auto set: ${Units.format(vdiv, 'V')}/div, ${Units.format(tdiv, 's')}/div` + (period ? `, about ${Units.format(1 / period, 'Hz', 3)}` : '') + '.');
+  }
+
   function scopeSet(fn, clearBuf) {
     const it = scopeRT.scope();
     if (!it) return;
@@ -3979,7 +4034,8 @@
         h('button', { class: sp.mode === 'auto' ? 'on' : null, text: 'Auto', on: { click: () => scopeSet(p => p.mode = 'auto') } }),
         h('button', { class: sp.mode === 'normal' ? 'on' : null, text: 'Normal', on: { click: () => scopeSet(p => p.mode = 'normal') } })
       ]),
-      h('div', { class: 'row2' }, ['Time/div', selectEl(TDIVS, sp.tdiv, v => Units.format(v, 's'), v => scopeSet(p => p.tdiv = v, true))])
+      h('div', { class: 'row2' }, ['Time/div', selectEl(TDIVS, sp.tdiv, v => Units.format(v, 's'), v => scopeSet(p => p.tdiv = v, true)),
+        h('button', { class: 'autoset', text: '⚡ Auto set', title: 'Fit the signal on the screen automatically', on: { click: () => autoSet() } })])
     ]));
     [0].forEach(c => {
       const ch = sp.ch[c];
@@ -3988,7 +4044,7 @@
           h('button', { class: ch.coupling === 'DC' ? 'on' : null, text: 'DC', on: { click: () => scopeSet(p => p.ch[c].coupling = 'DC', true) } }),
           h('button', { class: ch.coupling === 'AC' ? 'on' : null, text: 'AC', on: { click: () => scopeSet(p => p.ch[c].coupling = 'AC', true) } })]),
         h('div', { class: 'row2' }, ['Volts/div', selectEl(VDIVS, ch.vdiv, v => Units.format(v, 'V'), v => scopeSet(p => p.ch[c].vdiv = v)),
-          'Pos', (() => { const r = h('input', { type: 'range', min: -4, max: 4, step: 0.1, value: ch.pos, style: 'width:70px' }); r.addEventListener('input', () => scopeSet(p => p.ch[c].pos = +r.value)); return r; })()])
+          'Pos', (() => { const r = h('input', { type: 'range', min: -8, max: 8, step: 0.1, value: ch.pos, style: 'width:70px', title: 'Move the trace up or down' }); r.addEventListener('input', () => scopeSet(p => p.ch[c].pos = +r.value)); return r; })()])
       ]));
     });
     const lvl = h('input', { type: 'number', step: 0.1, value: sp.trigLevel });
@@ -4417,7 +4473,7 @@
       }
       if (it.type === 'wire' && (it.props.path || []).length) items.push(menuItem('↔', 'Straighten wire', () => setProp(id, 'path', [])));
       if (it.type === 'button') items.push(menuItem('👆', rt.pressed.has(id) ? 'Release' : 'Press (stay pressed)', () => togglePress(id)));
-      if (it.type === 'scope') items.push(menuItem('📈', 'Open scope controls', () => openScope(id)));
+      if (it.type === 'scope') items.push(menuItem('📈', 'Open scope controls', () => openScope(id)), menuItem('⚡', 'Auto set (fit the wave)', () => { scopeId = id; autoSet(); }));
       if (it.probes && Object.values(it.probes).some(Boolean)) items.push(menuItem('↩', 'Unclip all probes', () => commit(s => { const x = Circuit.find(s, id); Object.keys(x.probes).forEach(k => x.probes[k] = null); })));
       if (canDuplicate(it)) {
         items.push(menuItem('⧉', 'Duplicate', () => duplicateItem(id), { key: 'Ctrl+D' }));
