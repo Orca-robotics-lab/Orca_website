@@ -2724,7 +2724,7 @@
           h('div', {}, [h('span', { class: 'k', text: 'A ↔ wiper' }), h('b', { class: 'aw' })]),
           h('div', {}, [h('span', { class: 'k', text: 'wiper ↔ B' }), h('b', { class: 'wb' })])
         ]));
-        add(h('div', { class: 'hint', text: 'Current resistance between each end and the middle leg (wiper). Turn the slider, or drag the knob on the board.' }));
+        add(h('div', { class: 'hint', text: 'Current resistance between each end and the middle leg (wiper). Move the slider, or scroll the mouse wheel over the knob on the board (hold Shift for fine steps).' }));
         setTimeout(refreshPotReadout, 0);
         break;
       case 'ldr':
@@ -3106,8 +3106,20 @@
     const top = document.elementFromPoint(e.clientX, e.clientY);
     return !top || svg.contains(top) || top === svg;
   }
+  let knobWheelTimer = null;
   svg.addEventListener('wheel', e => {
     e.preventDefault();
+    const kn = e.target.closest && e.target.closest('[data-knob]');
+    if (kn && !e.ctrlKey) {        // scrolling over a potentiometer knob turns it
+      const id = kn.dataset.knob, it = Circuit.find(state, id);
+      if (it) {
+        const step = (e.deltaY < 0 ? 1 : -1) * (e.shiftKey ? 0.01 : 0.05);
+        liveEdit(s => { const q = Circuit.find(s, id).props; q.wiper = clamp(Math.round((q.wiper + step) * 100) / 100, 0, 1); });
+        if (selected === id) renderProps();
+        clearTimeout(knobWheelTimer); knobWheelTimer = setTimeout(endEdit, 400);
+        return;
+      }
+    }
     const [x, y] = localPoint(e);
     zoomAt(Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015)), x, y);
   }, { passive: false });
@@ -3166,9 +3178,21 @@
       drag = Object.assign(base, { kind: 'bend', id, index: +at('[data-bend]').dataset.bend, path0: JSON.parse(JSON.stringify(Circuit.find(state, id).props.path || [])) });
     }
     else if (at('[data-probe]')) { const [id, k] = at('[data-probe]').dataset.probe.split(':'); drag = Object.assign(base, { kind: 'probe', id, k }); }
-    else if (at('[data-mode]')) { const m = at('[data-mode]'); select(m.dataset.meter); setProp(m.dataset.meter, 'mode', m.dataset.mode); return; }
-    else if (at('[data-open-scope]')) { openScope(at('[data-open-scope]').dataset.openScope); select(at('[data-open-scope]').dataset.openScope); return; }
-    else if (at('[data-knob]')) { const id = at('[data-knob]').dataset.knob; select(id); drag = Object.assign(base, { kind: 'knob', id }); }
+    else if (at('[data-mode]')) {      // a click picks the meter mode; a drag moves the meter
+      const m = at('[data-mode]'), id = m.dataset.meter, mode = m.dataset.mode;
+      select(id);
+      drag = Object.assign(base, { kind: 'tap', id, onTap: () => setProp(id, 'mode', mode) });
+    }
+    else if (at('[data-open-scope]')) {      // screen or Controls: drag moves the scope, a plain click opens its controls
+      const id = at('[data-open-scope]').dataset.openScope, it = Circuit.find(state, id);
+      select(id);
+      drag = Object.assign(base, { kind: 'moveExt', id, pos0: Object.assign({}, it.pos), openScope: true });
+    }
+    else if (at('[data-knob]')) {      // a click opens the settings; a drag moves the part (scroll the knob to turn it)
+      const id = at('[data-knob]').dataset.knob;
+      select(id);
+      drag = Object.assign(base, { kind: 'tap', id, onTap: () => openQuick(id) });
+    }
     else if (at('[data-press]')) {
       const id = at('[data-press]').dataset.press, it = Circuit.find(state, id);
       drag = Object.assign(base, { kind: 'press', id, latch: !!it.props.latch, wasDown: rt.pressed.has(id) });
@@ -3238,6 +3262,11 @@
     if (drag.kind === 'palette') return paletteMove(e);
     const dist = Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0);
     if (!drag.moved && dist < 4) return;
+    if (!drag.moved && (drag.kind === 'tap' || drag.kind === 'press')) {      // the press was really a drag: move the part instead
+      if (drag.kind === 'press' && !drag.latch) { rt.pressed.delete(drag.id); renderItems(); markDirty(); }
+      const it = Circuit.find(state, drag.id);
+      if (it) { drag.kind = PartTypes[it.type].kind === 'ext' ? 'moveExt' : 'move'; drag.pos0 = it.pos ? Object.assign({}, it.pos) : null; }
+    }
     drag.moved = true;
     const w = toWorld(e);
     if (drag.kind === 'pan') { view.tx = drag.tx + (e.clientX - drag.x0); view.ty = drag.ty + (e.clientY - drag.y0); applyView(); return; }
@@ -3321,6 +3350,7 @@
       return;
     }
     if (d.kind === 'knob') { endEdit(); return; }
+    if (d.kind === 'tap') { if (!d.moved && d.onTap) d.onTap(); return; }
     if (d.kind === 'draft') {
       if (d.moved && draft) draftClick(toWorld(e));      // released somewhere: finish, or add a bend and keep going
       else draftGhost(toWorld(e));                         // just clicked the start: keep drawing with clicks
@@ -3356,7 +3386,7 @@
     }
     if (d.kind === 'moveExt') {
       const it = Circuit.find(state, d.id);
-      if (!d.moved) { openQuick(d.id); return; }
+      if (!d.moved) { if (d.openScope) openScope(d.id); else openQuick(d.id); return; }
       const pos = it.pos; it.pos = d.pos0;
       commit(s => { Circuit.find(s, d.id).pos = pos; });
       return;
@@ -3498,7 +3528,7 @@
     resistor: ['Resistor', SYM('<polyline points="5,20 40,20 45,10 55,30 65,10 75,30 85,10 95,30 105,10 115,30 120,20 155,20"/>'),
       'Limits how much current flows. Its value is in ohms (Ω). The coloured bands show the value.'],
     pot: ['Potentiometer', SYM('<polyline points="5,26 40,26 45,16 55,36 65,16 75,36 85,16 95,36 105,16 115,36 120,26 155,26"/><line x1="80" y1="2" x2="80" y2="14"/><polyline points="74,8 80,15 86,8"/>'),
-      'A resistor with a third leg (the wiper) that slides along it. Turn the knob to change how the resistance is shared. Used for volume and dimmer controls.'],
+      'A resistor with a third leg (the wiper) that slides along it. Turn the knob (scroll the mouse wheel over it, or use its settings) to change how the resistance is shared. Used for volume and dimmer controls.'],
     ldr: ['LDR (light-dependent resistor)', SYM('<rect x="50" y="12" width="60" height="16"/><line x1="5" y1="20" x2="50" y2="20"/><line x1="110" y1="20" x2="155" y2="20"/><line x1="40" y1="0" x2="55" y2="10"/><line x1="55" y1="0" x2="70" y2="10"/>'),
       'Its resistance falls as more light shines on it. Use the light slider to change the light level.'],
     capacitor: ['Capacitor', SYM('<line x1="5" y1="20" x2="74" y2="20"/><line x1="74" y1="5" x2="74" y2="35"/><path d="M 88 5 Q 82 20 88 35"/><line x1="86" y1="20" x2="155" y2="20"/><text x="62" y="12" font-size="12" stroke="none" fill="#1d2733">+</text>'),
