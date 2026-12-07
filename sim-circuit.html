@@ -920,6 +920,11 @@
       defaultOffsets: [[0, 0], [2, 0]], defaultProps: { latch: false },
       valueText: p => p.latch ? 'latching button' : 'push button'
     },
+    toggle: {
+      name: 'Toggle switch', prefix: 'S', kind: 'board', pins: 3, pinNames: ['A', 'COM (middle)', 'B'],
+      defaultOffsets: [[0, 0], [1, 0], [2, 0]], defaultProps: { pos: 'A' },
+      valueText: p => 'COM to ' + (p.pos === 'B' ? 'B' : 'A')
+    },
     ground: {
       name: 'Ground', prefix: 'GND', kind: 'board', pins: 1, pinNames: ['ground'],
       defaultOffsets: [[0, 0]], defaultProps: {},
@@ -1225,6 +1230,12 @@
           }
           case 'ldr': R(it.id, node(P[0]), node(P[1]), Models.ldrResistance(rt.ldrLight && rt.ldrLight.has(it.id) ? rt.ldrLight.get(it.id) : p.light)); break;
           case 'button': R(it.id, node(P[0]), node(P[1]), rt.pressed.has(it.id) ? Models.BUTTON_ON : Models.BUTTON_OFF); break;
+          case 'toggle': {      // SPDT: the middle leg (COM) joins A or B
+            const toB = p.pos === 'B';
+            R(it.id + ':A', node(P[0]), node(P[1]), toB ? Models.BUTTON_OFF : Models.BUTTON_ON);
+            R(it.id + ':B', node(P[2]), node(P[1]), toB ? Models.BUTTON_ON : Models.BUTTON_OFF);
+            break;
+          }
           case 'capacitor': if (!zero) els.push({ type: 'C', key: it.id, a: node(P[0]), b: node(P[1]), C: Math.max(1e-15, p.capacitance), v0: +p.v0 || 0 }); break;
           case 'inductor':
             if (zero) R(it.id, node(P[0]), node(P[1]), 1e-3);
@@ -2039,6 +2050,25 @@
         if (it.props.latch) txt(g, 0, 30, down ? 'ON (latched)' : 'latch', { class: 'part-sub', 'text-anchor': 'middle', 'font-size': 9 });
       }
     },
+    toggle: {
+      anchors: [[-12, -10], [0, -10], [12, -10]],
+      draw(g, it) {
+        const toB = it.props.pos === 'B';
+        const tg = el('g', { class: 'press', 'data-toggle': it.id }, g);
+        // body
+        el('rect', { x: -21, y: -34, width: 42, height: 24, rx: 4, fill: '#2f3a46', stroke: '#141a21', 'stroke-width': 1.5, filter: 'url(#f-part-shadow)' }, tg);
+        el('rect', { x: -21, y: -34, width: 42, height: 7, rx: 4, fill: 'rgba(255,255,255,.12)' }, tg);
+        // bushing and lever (bat), leaning towards the side COM is joined to
+        el('circle', { cx: 0, cy: -34, r: 7.5, fill: '#c9ced4', stroke: '#7d858e', 'stroke-width': 1.2 }, tg);
+        const lg = el('g', { transform: `translate(0,-34) rotate(${toB ? 28 : -28})` }, tg);
+        el('rect', { x: -3, y: -30, width: 6, height: 30, rx: 3, fill: '#dfe3e8', stroke: '#8a929b', 'stroke-width': 1.2 }, lg);
+        el('circle', { cx: 0, cy: -30, r: 4.2, fill: '#f4f6f8', stroke: '#8a929b', 'stroke-width': 1.2 }, lg);
+        // leg labels; the joined side lights up
+        txt(g, -12, -15, 'A', { class: 'ext-text', 'font-size': 8, 'text-anchor': 'middle', fill: toB ? '#8592a0' : '#7CFC9A', 'font-weight': 700 });
+        txt(g, 0, -15, 'C', { class: 'ext-text', 'font-size': 8, 'text-anchor': 'middle', fill: '#cfd6de' });
+        txt(g, 12, -15, 'B', { class: 'ext-text', 'font-size': 8, 'text-anchor': 'middle', fill: toB ? '#7CFC9A' : '#8592a0', 'font-weight': 700 });
+      }
+    },
     ground: {
       anchors: [[0, 0]],
       draw(g) {
@@ -2786,10 +2816,10 @@
     s.setAttribute('viewBox', '-35 -38 70 50');
     const offs = PartTypes[type].defaultOffsets || [[0, 0], [4, 0]];
     const span = (offs[offs.length - 1][0] - offs[0][0]) || 0;
-    const sc = type === 'resistor' || AXIAL.has(type) ? 0.8 : span >= 4 ? 0.62 : 0.9;
+    const sc = type === 'resistor' || AXIAL.has(type) ? 0.8 : type === 'toggle' ? 0.62 : span >= 4 ? 0.62 : 0.9;
     const pts = offs.map(([ox]) => ({ x: (ox - span / 2) * P * sc * (AXIAL.has(type) ? 1 : 1), y: 0 }));
     const axial = type === 'resistor' || AXIAL.has(type);     // axial parts sit on their leads: centre them in the picture
-    const g = el('g', { transform: `scale(${sc}) translate(0,${axial ? -16 : type === 'button' || type === 'ground' ? -10 : 8})` }, s);
+    const g = el('g', { transform: `scale(${sc}) translate(0,${axial ? -16 : type === 'toggle' ? 13 : type === 'button' || type === 'ground' ? -10 : 8})` }, s);
     const ptsU = pts.map(p => ({ x: p.x / sc, y: 0 }));
     const saveLed = new Map(live.leds);
     drawBoardPart(g, fake, ptsU, { ghost: true, clipId: 'clip-pic-' + type + Math.random().toString(36).slice(2, 6) });
@@ -2875,6 +2905,10 @@
         add(seg('Type', [[false, 'Momentary (hold to press)'], [true, 'Latching (click on / off)']], !!p.latch, v => { rt.pressed.delete(it.id); setProp(it.id, 'latch', v); }));
         add(h('div', { class: 'hint', text: 'Hold the mouse on the button cap to press it. Latching buttons stay pressed, so you can press two at once.' }));
         add(h('div', { class: 'btn-row' }, [h('button', { class: rt.pressed.has(it.id) ? 'go' : null, text: rt.pressed.has(it.id) ? 'Pressed (click to release)' : 'Press', on: { click: () => { togglePress(it.id); } } })]));
+        break;
+      case 'toggle':
+        add(seg('Lever', [['A', 'COM ↔ A'], ['B', 'COM ↔ B']], p.pos === 'B' ? 'B' : 'A', v => setProp(it.id, 'pos', v)));
+        add(h('div', { class: 'hint', text: 'The middle leg (COM) is joined to A or to B, depending on the lever. For a simple on/off switch, use COM and one outer leg. Click the switch on the board to flip it.' }));
         break;
       case 'ground':
         add(h('div', { class: 'hint', text: 'Marks the 0 V reference. All voltages and the oscilloscope are measured against it. Without one, the battery or source negative is used.' }));
@@ -3034,6 +3068,12 @@
     if (!state.items.some(i => i.type === 'scope')) closeScope();
   }
   function deleteSelected() { deleteItem(selected); }
+  /** Flip a toggle switch's lever: COM joins the other side. */
+  function flipToggle(id) {
+    const it = Circuit.find(state, id);
+    if (!it || it.type !== 'toggle') return;
+    setProp(id, 'pos', it.props.pos === 'B' ? 'A' : 'B');
+  }
 
   // ---------- copy / paste / duplicate ----------
   let clipboard = null;
@@ -3333,6 +3373,11 @@
       select(id);
       drag = Object.assign(base, { kind: 'tap', id, onTap: () => openQuick(id) });
     }
+    else if (at('[data-toggle]')) {
+      const id = at('[data-toggle]').dataset.toggle;
+      select(id);
+      drag = Object.assign(base, { kind: 'tap', id, onTap: () => flipToggle(id) });
+    }
     else if (at('[data-press]')) {
       const id = at('[data-press]').dataset.press, it = Circuit.find(state, id);
       drag = Object.assign(base, { kind: 'press', id, latch: !!it.props.latch, wasDown: rt.pressed.has(id) });
@@ -3564,6 +3609,10 @@
       const [id, k] = probeT.dataset.probe.split(':'), it = Circuit.find(state, id);
       tip.innerHTML = `<b>${PROBE_STYLE[k].label}</b> probe of ${id}${it.probes[k] ? ' on ' + it.probes[k] : ''} · drag to a point`; showTip();
     } else if (T.closest && T.closest('[data-press]')) { tip.innerHTML = '<b>Hold</b> to press · drag to move'; showTip(); }
+    else if (T.closest && T.closest('[data-toggle]')) {
+      const tit = Circuit.find(state, T.closest('[data-toggle]').dataset.toggle);
+      tip.innerHTML = `<b>Click</b> to flip the switch · now COM↔${tit && tit.props.pos === 'B' ? 'B' : 'A'}<br>Drag to move`; showTip();
+    }
     else if (T.closest && T.closest('[data-knob]')) {
       const kit = Circuit.find(state, T.closest('[data-knob]').dataset.knob);
       const w = kit ? Math.round(kit.props.wiper * 100) : 0;
@@ -3583,7 +3632,7 @@
   function rotOffsets(offsets, k) { return offsets.map(([x, y]) => { for (let i = 0; i < k; i++) { const t = x; x = -y; y = t; } return [x, y]; }); }
 
   const PALETTE = [
-    ['Basic parts', ['resistor', 'pot', 'ldr', 'capacitor', 'inductor', 'button']],
+    ['Basic parts', ['resistor', 'pot', 'ldr', 'capacitor', 'inductor', 'button', 'toggle']],
     ['Diodes', ['led', 'diode', 'zener']],
     ['Power', ['battery', 'supply', 'siggen', 'transformer']],
     ['Instruments', ['multimeter', 'scope']]
@@ -3691,6 +3740,8 @@
       'Works like a diode forwards. Backwards, it starts conducting at its breakdown voltage and holds the voltage there. Used for regulators and protection.'],
     button: ['Push button', SYM('<line x1="5" y1="28" x2="50" y2="28"/><circle cx="54" cy="28" r="4"/><circle cx="106" cy="28" r="4"/><line x1="110" y1="28" x2="155" y2="28"/><line x1="48" y1="16" x2="112" y2="16"/><line x1="80" y1="16" x2="80" y2="4"/>'),
       'Connects its two legs only while pressed. Set it to latching to make it stay pressed.'],
+    toggle: ['Toggle switch', SYM('<line x1="5" y1="34" x2="60" y2="34"/><circle cx="64" cy="34" r="4"/><line x1="67" y1="32" x2="104" y2="12"/><circle cx="108" cy="10" r="4"/><circle cx="108" cy="40" r="4"/><line x1="112" y1="10" x2="155" y2="10"/><line x1="112" y1="40" x2="155" y2="40"/>'),
+      'A switch that stays where you put it. The middle leg (COM) joins A or B. Click it to flip.'],
     battery: ['9 V battery', SYM('<line x1="5" y1="20" x2="70" y2="20"/><line x1="70" y1="4" x2="70" y2="36"/><line x1="84" y1="12" x2="84" y2="28" stroke-width="5"/><line x1="84" y1="20" x2="155" y2="20"/><text x="58" y="10" font-size="12" stroke="none" fill="#1d2733">+</text>'),
       'A fixed 9 V source. Wire its + and − terminals to the board\'s power rails.'],
     supply: ['DC power supply', SYM('<circle cx="80" cy="20" r="16"/><line x1="5" y1="20" x2="64" y2="20"/><line x1="96" y1="20" x2="155" y2="20"/><text x="70" y="25" font-size="14" stroke="none" fill="#1d2733">+ −</text>'),
