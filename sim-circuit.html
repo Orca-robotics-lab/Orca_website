@@ -429,7 +429,7 @@
       <li><b>Change a value:</b> click a part. A box opens next to it.</li>
       <li><b>More options:</b> right-click a part to delete, rotate or see its connection details. Right-click the board to show how it is connected.</li>
       <li><b>Move:</b> drag a part's body. <b>Bend a leg:</b> drag its end.</li>
-      <li><b>Wire:</b> click the <b>Wire</b> tool (or press <span class="kbd">W</span>), then drag between holes, or click the start, click to add bends and click the end. <span class="kbd">Esc</span> goes back to Move.</li>
+      <li><b>Wire:</b> click the <b>Wire</b> tool (or press <span class="kbd">W</span>), then drag between holes, or click the start, click to add bends and click the end. Several wires can start or end at the same hole, part leg or terminal. <span class="kbd">Esc</span> goes back to Move.</li>
       <li><b>Bend a wire:</b> drag anywhere along it. Bends snap to 90°. Double-click a bend to remove it.</li>
       <li><b>Run:</b> the simulator starts paused. Build your circuit, then press <b>▶ Run</b>. <b>Reset</b> goes back to time zero.</li>
       <li><b>Lights off:</b> press <b>🌙 Lights off</b> (or <span class="kbd">L</span>) to darken the room. LEDs glow, screens stay lit, and LDRs see only the light from LEDs and the <b>🔦 Torch</b> (<span class="kbd">T</span>).</li>
@@ -930,9 +930,11 @@
     isParked(it) { return !!(it && it.pins && it.pins.length && it.pins.every(isFree)); },
     newState() { return { items: [] }; },
     find(state, id) { return state.items.find(i => i.id === id) || null; },
-    occupancy(state) {
+    /** What is plugged into each hole. Part legs win over wire ends; with partsOnly, wires are left out. */
+    occupancy(state, partsOnly) {
       const m = new Map();
-      state.items.forEach(it => (it.pins || []).forEach((h, i) => { if (!isTerm(h) && !isFree(h)) m.set(h, { id: it.id, pin: i }); }));
+      state.items.forEach(it => { if (it.type !== 'wire') (it.pins || []).forEach((h, i) => { if (!isTerm(h) && !isFree(h)) m.set(h, { id: it.id, pin: i }); }); });
+      if (!partsOnly) state.items.forEach(it => { if (it.type === 'wire') (it.pins || []).forEach((h, i) => { if (!isTerm(h) && !isFree(h) && !m.has(h)) m.set(h, { id: it.id, pin: i }); }); });
       return m;
     },
     termInfo(state, pid) {
@@ -953,11 +955,16 @@
       const ti = Circuit.termInfo(state, pid);
       return ti ? { x: ti.item.pos.x + ti.term.x, y: ti.item.pos.y + ti.term.y } : null;
     },
-    canPlace(board, state, pins, exceptId) {
+    /**
+     * Can these pins be used? A hole takes one part leg; wire ends can share any hole or terminal
+     * (several wires from one point), and never stop a part from going in.
+     */
+    canPlace(board, state, pins, exceptId, type) {
       if (!pins || pins.some(p => !p || !Circuit.pointExists(board, state, p))) return false;
       if (new Set(pins).size !== pins.length) return false;
       if (pins.some(isFree) && !pins.every(isFree)) return false;     // all legs on the board, or all off it
-      const occ = Circuit.occupancy(state);
+      if (type === 'wire' || (type == null && exceptId && (Circuit.find(state, exceptId) || {}).type === 'wire')) return !pins.some(isFree);
+      const occ = Circuit.occupancy(state, true);
       return pins.every(p => { if (isTerm(p)) return true; const o = occ.get(p); return !o || o.id === exceptId; });
     },
     nextId(state, prefix) {
@@ -970,7 +977,7 @@
     },
     add(board, state, type, pins, props) {
       const t = PartTypes[type];
-      if (!t || t.kind === 'ext' || pins.length !== t.pins || !Circuit.canPlace(board, state, pins, null)) return null;
+      if (!t || t.kind === 'ext' || pins.length !== t.pins || !Circuit.canPlace(board, state, pins, null, type)) return null;
       if (t.kind === 'board' && pins.some(isTerm)) return null;
       if (t.kind !== 'board' && pins.some(isFree)) return null;
       const it = { id: Circuit.nextId(state, t.prefix), type, pins: pins.slice(),
@@ -3016,7 +3023,7 @@
       const clear = pins => { const b = boxOf(pins); return !boxes.some(a => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]); };
       for (const [dx, dy] of cands) {
         const pins = Circuit.shiftPins(board, src.pins, dx * P, dy * P);
-        if (!pins || !Circuit.canPlace(board, s, pins, null) || !free(pins)) continue;
+        if (!pins || !Circuit.canPlace(board, s, pins, null, src.type) || !free(pins)) continue;
         if (src.type !== 'wire' && !clear(pins)) continue;
         const props = JSON.parse(JSON.stringify(src.props));
         if (src.type === 'wire' && props.path) props.path = props.path.map(q => ({ x: q.x + dx * P, y: q.y + dy * P }));
@@ -3246,6 +3253,10 @@
       if (!it.props.latch) { rt.pressed.add(id); renderItems(); markDirty(); }
     }
     else if (toolMode === 'wire' && at('[data-term]')) startDraft(at('[data-term]').dataset.term, base);
+    else if (toolMode === 'wire' && at('[data-pin]') && at('[data-item]')) {      // start another wire from a leg or a wire end
+      const it = Circuit.find(state, at('[data-item]').dataset.item), pid = it && it.pins[+at('[data-pin]').dataset.pin];
+      if (pid && !Circuit.isFree(pid)) startDraft(pid, base);
+    }
     else if (at('[data-pin]') && at('[data-item]')) { const id = at('[data-item]').dataset.item; select(id); drag = Object.assign(base, { kind: 'pin', id, pin: +at('[data-pin]').dataset.pin }); }
     else if (at('[data-item]')) {
       const id = at('[data-item]').dataset.item, it = Circuit.find(state, id);
@@ -3271,7 +3282,7 @@
   }
   function draftTarget(w) {
     const target = nearestPoint(w, SNAP);
-    const ok = !!target && target !== draft.from && Circuit.canPlace(board, state, [draft.from, target], null);
+    const ok = !!target && target !== draft.from && Circuit.canPlace(board, state, [draft.from, target], null, 'wire');
     return { target, ok };
   }
   function draftGhost(w) {
@@ -3295,7 +3306,6 @@
       return;
     }
     if (target && target === draft.from && !draft.pts.length) return;     // clicked the start again
-    if (target && board.hole(target) && Circuit.occupancy(state).has(target)) { toast('That hole is already used. Pick a free hole.'); return; }
     const last = draft.pts.length ? draft.pts[draft.pts.length - 1] : Circuit.pointPos(board, state, draft.from);
     const p = snapBend(w, last, null);
     if (Math.hypot(p.x - last.x, p.y - last.y) > 3) draft.pts.push(p);
