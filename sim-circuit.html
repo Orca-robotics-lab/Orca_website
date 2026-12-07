@@ -268,6 +268,31 @@
   #scope-ctl button.autoset:hover { background: #c9621a; }
   .tr-presets { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .tr-presets button.on { background: #111; color: #fff; border-color: #111; }
+  /* left panel: room for the scrollbar so it never covers the part cards */
+  aside.left { scrollbar-gutter: stable; scrollbar-width: thin; padding-right: 6px; }
+  aside.left::-webkit-scrollbar { width: 8px; }
+  aside.left::-webkit-scrollbar-thumb { background: #c5ccd6; border-radius: 4px; }
+  aside.left > * { min-width: 214px; }
+  .pal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* guide: a drawer on the right */
+  #guide { position: fixed; top: 52px; right: 0; bottom: 26px; width: min(420px, 92vw); background: #fff; border-left: 1px solid var(--line);
+    box-shadow: -10px 0 30px rgba(0,0,0,.14); z-index: 40; display: flex; flex-direction: column; transform: translateX(105%); transition: transform .25s ease; }
+  body.guide-open #guide { transform: none; }
+  #guide .g-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  #guide .g-tabs { display: flex; flex: 1; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  #guide .g-tabs button { flex: 1; height: 36px; border: 0; border-right: 1px solid var(--line); background: #fff; font-size: 14px; cursor: pointer; color: var(--ink); }
+  #guide .g-tabs button:last-child { border-right: 0; }
+  #guide .g-tabs button.on { background: #111; color: #fff; font-weight: 600; }
+  #guide .g-tabs button:not(.on):hover { background: #fff4ea; color: #b85a10; }
+  #guide .g-close { width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 20px; cursor: pointer; }
+  #guide .g-close:hover { border-color: #E87722; color: #E87722; }
+  #guide .g-body { overflow-y: auto; padding: 12px 16px 20px; font-size: 14px; line-height: 1.5; }
+  #guide .g-body ul, #guide .g-body ol { padding-left: 18px; }
+  #guide .g-body li { margin-bottom: 5px; }
+  #btn-guide.on { border-color: #E87722; color: #E87722; }
+  #explain-chip { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 35; height: 38px; padding: 0 16px; border-radius: 19px;
+    border: 1px solid #E87722; background: #fff4ea; color: #b85a10; font-size: 14px; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+  #explain-chip:hover { background: #E87722; color: #fff; }
   .modal.small { width: min(440px, 92vw); }
   .modal .row-btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
   .modal .row-btns button { height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font-size: 15px; cursor: pointer; }
@@ -356,6 +381,7 @@
   <a class="brand" href="index.html" title="Orca Robotics home"><img src="assets/orca-mark.png" alt=""><span>Orca Robotics</span></a>
   <span class="crumb">— Circuit Simulator</span>
   <div class="toolbar">
+    <button id="btn-guide" title="How to use the simulator, its instruments and the breadboard (?)">📘 Guide</button>
     <button id="btn-activities" class="primary" title="Open a ready-made circuit for an activity">Activities</button>
   </div>
   <div class="spacer"></div>
@@ -386,8 +412,18 @@
   </div>
   <h2>Parts</h2>
   <div id="palette"></div>
-  <details class="card">
-    <summary>How to use</summary>
+</aside>
+<div id="guide" role="dialog" aria-label="Guide">
+  <div class="g-head">
+    <div class="g-tabs" role="tablist">
+      <button data-gtab="use" class="on" role="tab">How to use</button>
+      <button data-gtab="inst" role="tab">Instruments</button>
+      <button data-gtab="board" role="tab">Breadboard</button>
+    </div>
+    <button class="g-close" title="Close the guide (Esc)" aria-label="Close">×</button>
+  </div>
+  <div class="g-body">
+    <div class="g-pane" data-gpane="use">
     <ul>
       <li><b>Place:</b> drag a part onto the board. Drop it clear of the board to keep it aside, not connected. Supplies and meters go beside it.</li>
       <li><b>Change a value:</b> click a part. A box opens next to it.</li>
@@ -403,9 +439,8 @@
       <li><span class="kbd">Space</span> or <span class="kbd">R</span> rotate (also while dragging a new part), <span class="kbd">H</span> / <span class="kbd">V</span> flip horizontal / vertical, <span class="kbd">Del</span> delete, <span class="kbd">Ctrl+Z</span> undo, <span class="kbd">Ctrl+Y</span> redo.</li>
       <li><b>Pan:</b> drag empty space, or hold <span class="kbd">Space</span> and drag. <b>Zoom:</b> mouse wheel.</li>
     </ul>
-  </details>
-  <details class="card" id="inst-card">
-    <summary>How to use the instruments</summary>
+  </div>
+    <div class="g-pane" data-gpane="inst" id="inst-card" hidden>
     <details class="inst">
       <summary>🔋 DC power supply</summary>
       <ol>
@@ -463,17 +498,19 @@
       <div class="inst-tip">Counting squares: peak-to-peak voltage = squares tall × Volts/div. Period = squares for one cycle × Time/div, and frequency = 1 ÷ period.</div>
       <button class="demo-btn" data-demo="demo-scope">▶ Show me with a transformer</button>
     </details>
-  </details>
-  <details class="card" id="explain-card">
-    <summary>How a breadboard works</summary>
-    <button id="btn-explain" class="explain-btn">💡 Show it on the board</button>
+  </div>
+    <div class="g-pane" data-gpane="board" hidden>
+    <button id="btn-explain" class="demo-btn">💡 Show it on the board</button>
     <ul>
       <li><b>Columns:</b> each numbered column has two groups of 5 joined holes: <b>a–e</b> and <b>f–j</b>.</li>
       <li><b>Centre gap:</b> separates the two groups.</li>
       <li><b>Power rails:</b> each long row beside the <span style="color:var(--red);font-weight:700">red +</span> or <span style="color:var(--blue);font-weight:700">blue −</span> line is joined along its whole length.</li>
     </ul>
-  </details>
-</aside>
+  </div>
+  </div>
+</div>
+<button id="explain-chip" style="display:none">💡 Breadboard guide is on · <b>Hide</b></button>
+
 
 <main id="main">
   <svg id="workspace" xmlns="http://www.w3.org/2000/svg" aria-label="Breadboard workspace">
@@ -1808,7 +1845,7 @@
     $('explain-under').style.display = on ? '' : 'none';
     $('explain-over').style.display = on ? '' : 'none';
     const btn = $('btn-explain'); if (btn) { btn.textContent = on ? 'Hide it on the board' : '💡 Show it on the board'; btn.classList.toggle('on', on); }
-    const d = $('explain-card'); if (d && d.open !== on && on) d.open = true;
+    $('explain-chip').style.display = on ? '' : 'none';
     if (on) fit();
   }
 
@@ -4263,6 +4300,7 @@
     const demo = (window.Demos || []).find(d => d.id === id);
     if (!demo) return;
     const had = state.items.length;
+    closeGuide();
     applyBoardSize('medium');       // the examples are laid out on the medium board
     const built = buildDemo(board, demo);
     currentActivity = null;
@@ -4434,6 +4472,8 @@
   window.addEventListener('keydown', e => {
     if (e.target.matches && e.target.matches('input, textarea, select')) return;
     if ($('modal-back').style.display === 'flex') { if (e.key === 'Escape') closeModal(); return; }   // a dialog is open
+    if (e.key === 'Escape' && document.body.classList.contains('guide-open')) { closeGuide(); return; }
+    if (e.key === '?') { document.body.classList.contains('guide-open') ? closeGuide() : openGuide(); return; }
     const mod = e.ctrlKey || e.metaKey;
     if (mod && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
     if (mod && (e.key === 'y' || e.key === 'Y')) { e.preventDefault(); redo(); return; }
@@ -4725,8 +4765,21 @@
   $('small-ok').onclick = () => { $('small-screen').style.display = 'none'; };
   drawBoard();
   updateBoardSizeUI();
-  $('btn-explain').onclick = () => setExplain(!explainOn);
-  $('explain-card').addEventListener('toggle', () => setExplain($('explain-card').open));
+  $('btn-explain').onclick = () => { const on = !explainOn; if (on) closeGuide(); setExplain(on); };
+  $('explain-chip').onclick = () => setExplain(false);
+
+  // ---------- guide drawer: How to use · Instruments · Breadboard ----------
+  function openGuide(tab) {
+    if (tab) document.querySelectorAll('[data-gtab]').forEach(b => {
+      const on = b.dataset.gtab === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on);
+      document.querySelector(`[data-gpane="${b.dataset.gtab}"]`).hidden = !on;
+    });
+    document.body.classList.add('guide-open'); $('btn-guide').classList.add('on');
+  }
+  function closeGuide() { document.body.classList.remove('guide-open'); $('btn-guide').classList.remove('on'); }
+  $('btn-guide').onclick = () => document.body.classList.contains('guide-open') ? closeGuide() : openGuide();
+  document.querySelector('#guide .g-close').onclick = closeGuide;
+  document.querySelectorAll('[data-gtab]').forEach(b => b.onclick = () => openGuide(b.dataset.gtab));
   buildPalette();
   renderSwatches();
   render();
