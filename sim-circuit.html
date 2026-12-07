@@ -119,6 +119,7 @@
   .pal-item.tool { cursor: pointer; }
   .pal-item.tool.on { border-color: var(--select); background: #e8f1ff; }
   .pal-item .name { font-weight: 600; font-size: 13px; line-height: 1.15; }
+  .pal-item > svg { overflow: hidden; flex: none; }
   .swatches { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
   .swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(0,0,0,.25); cursor: pointer; padding: 0; }
   .swatch.on { outline: 3px solid var(--select); outline-offset: 2px; }
@@ -2732,7 +2733,8 @@
     const span = (offs[offs.length - 1][0] - offs[0][0]) || 0;
     const sc = type === 'resistor' || AXIAL.has(type) ? 0.8 : span >= 4 ? 0.62 : 0.9;
     const pts = offs.map(([ox]) => ({ x: (ox - span / 2) * P * sc * (AXIAL.has(type) ? 1 : 1), y: 0 }));
-    const g = el('g', { transform: `scale(${sc}) translate(0,${type === 'button' || type === 'ground' ? -10 : 8})` }, s);
+    const axial = type === 'resistor' || AXIAL.has(type);     // axial parts sit on their leads: centre them in the picture
+    const g = el('g', { transform: `scale(${sc}) translate(0,${axial ? -16 : type === 'button' || type === 'ground' ? -10 : 8})` }, s);
     const ptsU = pts.map(p => ({ x: p.x / sc, y: 0 }));
     const saveLed = new Map(live.leds);
     drawBoardPart(g, fake, ptsU, { ghost: true, clipId: 'clip-pic-' + type + Math.random().toString(36).slice(2, 6) });
