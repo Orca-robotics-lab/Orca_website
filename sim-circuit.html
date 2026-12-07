@@ -296,6 +296,42 @@
   #explain-chip { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 35; height: 38px; padding: 0 16px; border-radius: 19px;
     border: 1px solid #E87722; background: #fff4ea; color: #b85a10; font-size: 14px; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
   #explain-chip:hover { background: #E87722; color: #fff; }
+  /* guide content */
+  #guide .g-body { font-size: 14px; line-height: 1.5; color: #2a3340; }
+  #guide .g-h { font-size: 13px; text-transform: none; letter-spacing: 0; color: #6b7684; font-weight: 600; margin: 18px 0 8px; }
+  #guide .g-h:first-child { margin-top: 4px; }
+  #guide .g-lead { margin: 4px 0 14px; color: #4a5462; }
+  #guide p { margin: 0; }
+  .g-steps { list-style: none; padding: 0 !important; margin: 0; display: grid; gap: 8px; }
+  .g-steps li { display: flex; gap: 12px; align-items: flex-start; background: #f6f8fb; border-radius: 10px; padding: 10px 12px; margin: 0 !important; }
+  .g-steps .n { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #111; color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  .g-steps b { display: block; font-size: 14px; }
+  .g-steps p { color: #5b6573; font-size: 13px; }
+  .g-tips { display: grid; gap: 2px; }
+  .g-tips > div { display: flex; gap: 10px; padding: 7px 2px; border-bottom: 1px solid #eef1f5; }
+  .g-tips > div:last-child { border-bottom: 0; }
+  .g-tips span { flex: none; width: 22px; text-align: center; font-size: 15px; }
+  .g-tips p { font-size: 13px; color: #4a5462; }
+  .g-keys { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 6px 10px; align-items: center; margin: 0; font-size: 13px; }
+  .g-keys dt { text-align: right; white-space: nowrap; color: #6b7684; }
+  .g-keys dd { margin: 0; color: #2a3340; }
+  .g-inst { border: 1px solid #e6eaf0; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+  .g-inst-head { display: flex; gap: 12px; align-items: center; }
+  .g-inst-head .ic { flex: none; width: 38px; height: 38px; border-radius: 10px; background: #f3f5f8; display: flex; align-items: center; justify-content: center; font-size: 19px; }
+  .g-inst-head b { font-size: 15px; }
+  .g-inst-head p { font-size: 13px; color: #6b7684; }
+  .g-inst details.inst { border: 0; padding: 6px 0 0; margin-top: 6px; }
+  .g-inst details.inst > summary { font-size: 13px; font-weight: 600; color: #b85a10; }
+  .g-inst ol { margin: 6px 0 4px; font-size: 13px; }
+  .g-def { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 6px 0 2px; font-size: 13px; }
+  .g-def dt { font-weight: 600; color: #2a3340; } .g-def dd { margin: 0; color: #4a5462; }
+  .g-inst .demo-btn { margin: 10px 0 0; }
+  .demo-row.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .demo-row.three .demo-btn { margin: 6px 0 0; font-size: 13px; padding: 4px; min-height: 30px; background: #fff; }
+  .g-bb { width: 100%; height: auto; display: block; margin: 2px 0 12px; }
+  .g-legend { display: grid; gap: 8px; margin-bottom: 14px; }
+  .g-legend > div { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: #4a5462; }
+  .g-legend i { flex: none; width: 16px; height: 16px; border-radius: 4px; margin-top: 2px; }
   .modal.small { width: min(440px, 92vw); }
   .modal .row-btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
   .modal .row-btns button { height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font-size: 15px; cursor: pointer; }
@@ -419,7 +455,7 @@
 <div id="guide" role="dialog" aria-label="Guide">
   <div class="g-head">
     <div class="g-tabs" role="tablist">
-      <button data-gtab="use" class="on" role="tab">How to use</button>
+      <button data-gtab="use" class="on" role="tab">Basics</button>
       <button data-gtab="inst" role="tab">Instruments</button>
       <button data-gtab="board" role="tab">Breadboard</button>
     </div>
@@ -427,89 +463,108 @@
   </div>
   <div class="g-body">
     <div class="g-pane" data-gpane="use">
-    <ul>
-      <li><b>Place:</b> drag a part onto the board. Drop it clear of the board to keep it aside, not connected. Supplies and meters go beside it.</li>
-      <li><b>Change a value:</b> click a part. A box opens next to it.</li>
-      <li><b>More options:</b> right-click a part to delete, rotate or see its connection details. Right-click the board to show how it is connected.</li>
-      <li><b>Move:</b> drag a part's body. <b>Bend a leg:</b> drag its end.</li>
-      <li><b>Wire:</b> click the <b>Wire</b> tool (or press <span class="kbd">W</span>), then drag between holes, or click the start, click to add bends and click the end. Several wires can start or end at the same hole, part leg or terminal. <span class="kbd">Esc</span> goes back to Move.</li>
-      <li><b>Bend a wire:</b> drag anywhere along it. Bends snap to 90°. Double-click a bend to remove it.</li>
-      <li><b>Run:</b> the simulator starts paused. Build your circuit, then press <b>▶ Run</b>. <b>Reset</b> goes back to time zero.</li>
-      <li><b>Lights off:</b> press <b>🌙 Lights off</b> (or <span class="kbd">L</span>) to darken the room. LEDs glow, screens stay lit, and LDRs see only the light from LEDs and the <b>🔦 Torch</b> (<span class="kbd">T</span>).</li>
-      <li><b>Measure:</b> drag the meter or scope probes onto any hole or terminal.</li>
-      <li><b>Buttons:</b> hold the mouse on the button cap.</li>
-      <li><b>Save / Open:</b> <b>⤓ Save</b> (<span class="kbd">Ctrl+S</span>) downloads your circuit as a file. <b>⤒ Open</b> (<span class="kbd">Ctrl+O</span>) or dropping the file on the board loads it again. Your last circuit is also kept in this browser in case the page closes.</li>
-      <li><span class="kbd">Space</span> or <span class="kbd">R</span> rotate (also while dragging a new part), <span class="kbd">H</span> / <span class="kbd">V</span> flip horizontal / vertical, <span class="kbd">Del</span> delete, <span class="kbd">Ctrl+Z</span> undo, <span class="kbd">Ctrl+Y</span> redo.</li>
-      <li><b>Pan:</b> drag empty space, or hold <span class="kbd">Space</span> and drag. <b>Zoom:</b> mouse wheel.</li>
-    </ul>
-  </div>
+      <h3 class="g-h">Build a circuit in 4 steps</h3>
+      <ol class="g-steps">
+        <li><span class="n">1</span><div><b>Place parts</b><p>Drag a part from the left onto the board.</p></div></li>
+        <li><span class="n">2</span><div><b>Wire them</b><p>Press <span class="kbd">W</span>, click a hole, then click where the wire ends.</p></div></li>
+        <li><span class="n">3</span><div><b>Press ▶ Run</b><p>The simulator starts paused. Reset goes back to the start.</p></div></li>
+        <li><span class="n">4</span><div><b>Measure</b><p>Drag meter or scope probes onto any hole.</p></div></li>
+      </ol>
+
+      <h3 class="g-h">Good to know</h3>
+      <div class="g-tips">
+        <div><span>🖱</span><p><b>Click</b> a part to change its value. <b>Right-click</b> for rotate, flip, copy and delete.</p></div>
+        <div><span>↔</span><p><b>Drag</b> any part to move it. Drop it beside the board to keep it aside, not connected.</p></div>
+        <div><span>〰</span><p><b>Drag a wire</b> to bend it at 90°. Many wires can share one hole.</p></div>
+        <div><span>🌙</span><p><b>Lights off</b> darkens the room: LEDs glow and LDRs react to light.</p></div>
+        <div><span>💾</span><p><b>Save</b> downloads your circuit; <b>Open</b> loads it again. The last one is also kept in this browser.</p></div>
+      </div>
+
+      <h3 class="g-h">Shortcuts</h3>
+      <dl class="g-keys">
+        <dt><span class="kbd">Space</span></dt><dd>Rotate</dd>
+        <dt><span class="kbd">H</span> <span class="kbd">V</span></dt><dd>Flip</dd>
+        <dt><span class="kbd">W</span></dt><dd>Wire tool</dd>
+        <dt><span class="kbd">Esc</span></dt><dd>Back to Move</dd>
+        <dt><span class="kbd">Del</span></dt><dd>Delete</dd>
+        <dt><span class="kbd">Ctrl+Z</span></dt><dd>Undo</dd>
+        <dt><span class="kbd">Ctrl+D</span></dt><dd>Duplicate</dd>
+        <dt><span class="kbd">Ctrl+S</span></dt><dd>Save</dd>
+        <dt><span class="kbd">L</span></dt><dd>Lights off</dd>
+        <dt>Wheel</dt><dd>Zoom</dd>
+      </dl>
+    </div>
+
     <div class="g-pane" data-gpane="inst" id="inst-card" hidden>
-    <details class="inst">
-      <summary>🔋 DC power supply</summary>
-      <ol>
-        <li>Drag <b>DC power supply</b> beside the board.</li>
-        <li>Click it and set the <b>output voltage</b> (0–30 V) with the slider, or type an exact value.</li>
-        <li>With the <b>Wire</b> tool, wire the red <b>+</b> terminal to the <span style="color:var(--red);font-weight:700">red +</span> rail and the black <b>−</b> terminal to the <span style="color:var(--blue);font-weight:700">blue −</span> rail.</li>
-        <li>Take power for your parts from those rails.</li>
-      </ol>
-      <div class="inst-tip">The − rail is the circuit's 0 V. Every voltage is measured from it.</div>
-      <button class="demo-btn" data-demo="demo-supply">▶ Show me on the board</button>
-    </details>
-    <details class="inst">
-      <summary>∿ Signal generator</summary>
-      <ol>
-        <li>Drag <b>Signal generator</b> beside the board and click it.</li>
-        <li>Pick a <b>waveform</b>: sine, square or triangle.</li>
-        <li>Set the <b>frequency</b> (up to 100 kHz), the <b>amplitude</b> (peak voltage) and an optional <b>DC offset</b>.</li>
-        <li>Wire <b>OUT</b> to the input of your circuit and <b>COM</b> to the − rail.</li>
-      </ol>
-      <div class="inst-tip">Amplitude is the peak: 1 V gives a wave from −1 V to +1 V (2 V peak-to-peak). Add an offset of 1 V to make it go from 0 to 2 V.</div>
-      <button class="demo-btn" data-demo="demo-siggen">▶ Show me on the board</button>
-    </details>
-    <details class="inst">
-      <summary>Ⓥ Multimeter</summary>
-      <ol>
-        <li>Drag <b>Multimeter</b> beside the board.</li>
-        <li><b>Choose what to measure</b> by clicking a label on its dial (or click the meter and pick from the list): <b>V⎓</b> DC volts, <b>V~</b> AC volts, <b>Ω</b> resistance, <b>A⎓</b> DC current, <b>A~</b> AC current.</li>
-        <li>Drag the <b>red</b> and <b>black</b> probe tips onto holes or terminals. The reading appears on the screen.</li>
-      </ol>
-      <ul>
-        <li><b>Voltage:</b> put the probes <i>across</i> the part, red on the + side, black on the − side. A minus sign means they are the other way round.</li>
-        <li><b>Current:</b> the meter must be <i>in the path</i>. Make a gap in the circuit (for example, move one leg of a resistor to an empty column) and put one probe on each side of the gap.</li>
-        <li><b>Resistance:</b> put the probes on each end of the part. The meter measures with the supplies switched off, so it reads only the resistance.</li>
-      </ul>
-      <div class="inst-tip">AC readings are RMS values. A sine wave of 1 V peak reads about 0.71 V.</div>
-      <div class="demo-row"><button class="demo-btn" data-demo="demo-meter-all">▶ Show all three together</button><button class="demo-btn" data-demo="demo-volts">▶ Measure voltage</button><button class="demo-btn" data-demo="demo-amps">▶ Measure current</button><button class="demo-btn" data-demo="demo-ohms">▶ Measure resistance</button></div>
-    </details>
-    <details class="inst">
-      <summary>📈 Oscilloscope</summary>
-      <ol>
-        <li>Drag <b>Oscilloscope</b> beside the board. Its small screen shows the waveform live.</li>
-        <li>Drag the yellow <b>CH1</b> probe onto the point you want to see. The scope has one channel, so it shows one signal at a time.</li>
-        <li>The probe measures from the − rail (0 V). To measure across one part, also drag the black <b>−</b> clip onto the other end of the part.</li>
-        <li><b>Click the scope's screen</b> (or right-click → <i>Open scope controls</i>) for the big screen and controls.</li>
-      </ol>
-      <ul>
-        <li><b>Time/div:</b> time across one grid square. Make it smaller to zoom in on a fast wave. A few cycles across the screen is a good view: for 1 kHz, try 0.5 ms/div.</li>
-        <li><b>⚡ Auto set:</b> fits the wave on the screen for you: Volts/div, position, Time/div and trigger. Use it when the trace is off the screen or too small.</li>
-        <li><b>Volts/div:</b> voltage per grid square. Pick it so the wave fills most of the screen height. <b>Pos</b> moves the trace up or down.</li>
-        <li><b>DC / AC coupling:</b> DC shows the full voltage. AC removes the steady part so you can see a small ripple sitting on a large DC level.</li>
-        <li><b>Trigger:</b> keeps the wave still on the screen by starting each sweep where the wave crosses the <b>level</b>, rising or falling. If the trace drifts, set the level inside the wave's range.</li>
-        <li><b>Auto / Normal:</b> Auto always draws, even with no trigger. Normal waits for a trigger. <b>Single</b> captures one sweep and freezes it; <b>Stop</b>/<b>Run</b> pauses the display.</li>
-        <li><b>Cursors:</b> turn on and drag the pink lines to read time (Δt and frequency, 1/Δt) and voltage differences.</li>
-      </ul>
-      <div class="inst-tip">Counting squares: peak-to-peak voltage = squares tall × Volts/div. Period = squares for one cycle × Time/div, and frequency = 1 ÷ period.</div>
-      <button class="demo-btn" data-demo="demo-scope">▶ Show me with a transformer</button>
-    </details>
-  </div>
+      <p class="g-lead">Each instrument has a ready-made example. Press <b>Show me</b> to load it on the board.</p>
+
+      <div class="g-inst">
+        <div class="g-inst-head"><span class="ic">🔋</span><div><b>DC power supply</b><p>A steady voltage from 0 to 30 V.</p></div></div>
+        <details class="inst"><summary>How to use it</summary>
+          <ol><li>Click it to set the voltage.</li><li>Wire <b>+</b> to the red + rail and <b>−</b> to the blue − rail.</li><li>Power your parts from the rails.</li></ol>
+        </details>
+        <button class="demo-btn" data-demo="demo-supply">▶ Show me</button>
+      </div>
+
+      <div class="g-inst">
+        <div class="g-inst-head"><span class="ic">∿</span><div><b>Signal generator</b><p>Sine, square or triangle waves.</p></div></div>
+        <details class="inst"><summary>How to use it</summary>
+          <ol><li>Click it to pick the wave, frequency and amplitude.</li><li>Wire <b>OUT</b> to your circuit and <b>COM</b> to the − rail.</li></ol>
+          <div class="inst-tip">Amplitude is the peak: 1 V swings from −1 V to +1 V.</div>
+        </details>
+        <button class="demo-btn" data-demo="demo-siggen">▶ Show me</button>
+      </div>
+
+      <div class="g-inst">
+        <div class="g-inst-head"><span class="ic">Ⓥ</span><div><b>Multimeter</b><p>Voltage, current and resistance.</p></div></div>
+        <details class="inst"><summary>How to use it</summary>
+          <ol><li>Click a label on the dial to choose what to measure.</li><li>Drag the red and black probes onto the circuit.</li></ol>
+          <dl class="g-def">
+            <dt>Voltage</dt><dd>Probes <i>across</i> the part.</dd>
+            <dt>Current</dt><dd>Meter <i>in the path</i>: open a gap and bridge it with the probes.</dd>
+            <dt>Resistance</dt><dd>Probes on each end of the part.</dd>
+          </dl>
+        </details>
+        <button class="demo-btn" data-demo="demo-meter-all">▶ Show all three</button>
+        <div class="demo-row three"><button class="demo-btn" data-demo="demo-volts">Voltage</button><button class="demo-btn" data-demo="demo-amps">Current</button><button class="demo-btn" data-demo="demo-ohms">Resistance</button></div>
+      </div>
+
+      <div class="g-inst">
+        <div class="g-inst-head"><span class="ic">📈</span><div><b>Oscilloscope</b><p>See how a voltage changes over time.</p></div></div>
+        <details class="inst"><summary>How to use it</summary>
+          <ol><li>Drag the yellow <b>CH1</b> probe onto a point.</li><li>Click the scope's screen for its controls.</li><li>Press <b>⚡ Auto set</b> to fit the wave.</li></ol>
+          <dl class="g-def">
+            <dt>Volts/div</dt><dd>Volts per square, up and down.</dd>
+            <dt>Time/div</dt><dd>Time per square, across.</dd>
+            <dt>AC / DC</dt><dd>AC hides the steady part, to see small ripples.</dd>
+            <dt>Trigger</dt><dd>Holds the wave still on screen.</dd>
+            <dt>Cursors</dt><dd>Drag lines to measure time and voltage.</dd>
+          </dl>
+        </details>
+        <button class="demo-btn" data-demo="demo-scope">▶ Show me</button>
+      </div>
+    </div>
+
     <div class="g-pane" data-gpane="board" hidden>
-    <button id="btn-explain" class="demo-btn">💡 Show it on the board</button>
-    <ul>
-      <li><b>Columns:</b> each numbered column has two groups of 5 joined holes: <b>a–e</b> and <b>f–j</b>.</li>
-      <li><b>Centre gap:</b> separates the two groups.</li>
-      <li><b>Power rails:</b> each long row beside the <span style="color:var(--red);font-weight:700">red +</span> or <span style="color:var(--blue);font-weight:700">blue −</span> line is joined along its whole length.</li>
-    </ul>
-  </div>
+      <p class="g-lead">Inside the board, metal strips join the holes. Parts on the same strip are connected.</p>
+      <svg class="g-bb" viewBox="0 0 300 168" role="img" aria-label="Breadboard strips">
+        <rect x="2" y="2" width="296" height="164" rx="10" fill="#f6f1e4" stroke="#ddd5bf"/>
+        <line x1="14" y1="16" x2="286" y2="16" stroke="#d32f2f" stroke-width="2"/>
+        <rect x="14" y="22" width="272" height="8" rx="4" fill="#f9c8c8"/>
+        <line x1="14" y1="152" x2="286" y2="152" stroke="#1e5bc6" stroke-width="2"/>
+        <rect x="14" y="138" width="272" height="8" rx="4" fill="#c6d8f7"/>
+        <rect x="14" y="82" width="272" height="10" rx="3" fill="#e6dfcb"/>
+        <rect x="104" y="38" width="14" height="40" rx="5" fill="#bfe8cf"/>
+        <rect x="104" y="96" width="14" height="40" rx="5" fill="#e3d1f0"/>
+        <g fill="#2b2b2b"><rect x="20" y="40" width="5" height="5" rx="1"/><rect x="20" y="48" width="5" height="5" rx="1"/><rect x="20" y="56" width="5" height="5" rx="1"/><rect x="20" y="64" width="5" height="5" rx="1"/><rect x="20" y="72" width="5" height="5" rx="1"/><rect x="20" y="98" width="5" height="5" rx="1"/><rect x="20" y="106" width="5" height="5" rx="1"/><rect x="20" y="114" width="5" height="5" rx="1"/><rect x="20" y="122" width="5" height="5" rx="1"/><rect x="20" y="130" width="5" height="5" rx="1"/><rect x="38" y="40" width="5" height="5" rx="1"/><rect x="38" y="48" width="5" height="5" rx="1"/><rect x="38" y="56" width="5" height="5" rx="1"/><rect x="38" y="64" width="5" height="5" rx="1"/><rect x="38" y="72" width="5" height="5" rx="1"/><rect x="38" y="98" width="5" height="5" rx="1"/><rect x="38" y="106" width="5" height="5" rx="1"/><rect x="38" y="114" width="5" height="5" rx="1"/><rect x="38" y="122" width="5" height="5" rx="1"/><rect x="38" y="130" width="5" height="5" rx="1"/><rect x="56" y="40" width="5" height="5" rx="1"/><rect x="56" y="48" width="5" height="5" rx="1"/><rect x="56" y="56" width="5" height="5" rx="1"/><rect x="56" y="64" width="5" height="5" rx="1"/><rect x="56" y="72" width="5" height="5" rx="1"/><rect x="56" y="98" width="5" height="5" rx="1"/><rect x="56" y="106" width="5" height="5" rx="1"/><rect x="56" y="114" width="5" height="5" rx="1"/><rect x="56" y="122" width="5" height="5" rx="1"/><rect x="56" y="130" width="5" height="5" rx="1"/><rect x="74" y="40" width="5" height="5" rx="1"/><rect x="74" y="48" width="5" height="5" rx="1"/><rect x="74" y="56" width="5" height="5" rx="1"/><rect x="74" y="64" width="5" height="5" rx="1"/><rect x="74" y="72" width="5" height="5" rx="1"/><rect x="74" y="98" width="5" height="5" rx="1"/><rect x="74" y="106" width="5" height="5" rx="1"/><rect x="74" y="114" width="5" height="5" rx="1"/><rect x="74" y="122" width="5" height="5" rx="1"/><rect x="74" y="130" width="5" height="5" rx="1"/><rect x="92" y="40" width="5" height="5" rx="1"/><rect x="92" y="48" width="5" height="5" rx="1"/><rect x="92" y="56" width="5" height="5" rx="1"/><rect x="92" y="64" width="5" height="5" rx="1"/><rect x="92" y="72" width="5" height="5" rx="1"/><rect x="92" y="98" width="5" height="5" rx="1"/><rect x="92" y="106" width="5" height="5" rx="1"/><rect x="92" y="114" width="5" height="5" rx="1"/><rect x="92" y="122" width="5" height="5" rx="1"/><rect x="92" y="130" width="5" height="5" rx="1"/><rect x="110" y="40" width="5" height="5" rx="1"/><rect x="110" y="48" width="5" height="5" rx="1"/><rect x="110" y="56" width="5" height="5" rx="1"/><rect x="110" y="64" width="5" height="5" rx="1"/><rect x="110" y="72" width="5" height="5" rx="1"/><rect x="110" y="98" width="5" height="5" rx="1"/><rect x="110" y="106" width="5" height="5" rx="1"/><rect x="110" y="114" width="5" height="5" rx="1"/><rect x="110" y="122" width="5" height="5" rx="1"/><rect x="110" y="130" width="5" height="5" rx="1"/><rect x="128" y="40" width="5" height="5" rx="1"/><rect x="128" y="48" width="5" height="5" rx="1"/><rect x="128" y="56" width="5" height="5" rx="1"/><rect x="128" y="64" width="5" height="5" rx="1"/><rect x="128" y="72" width="5" height="5" rx="1"/><rect x="128" y="98" width="5" height="5" rx="1"/><rect x="128" y="106" width="5" height="5" rx="1"/><rect x="128" y="114" width="5" height="5" rx="1"/><rect x="128" y="122" width="5" height="5" rx="1"/><rect x="128" y="130" width="5" height="5" rx="1"/><rect x="146" y="40" width="5" height="5" rx="1"/><rect x="146" y="48" width="5" height="5" rx="1"/><rect x="146" y="56" width="5" height="5" rx="1"/><rect x="146" y="64" width="5" height="5" rx="1"/><rect x="146" y="72" width="5" height="5" rx="1"/><rect x="146" y="98" width="5" height="5" rx="1"/><rect x="146" y="106" width="5" height="5" rx="1"/><rect x="146" y="114" width="5" height="5" rx="1"/><rect x="146" y="122" width="5" height="5" rx="1"/><rect x="146" y="130" width="5" height="5" rx="1"/><rect x="164" y="40" width="5" height="5" rx="1"/><rect x="164" y="48" width="5" height="5" rx="1"/><rect x="164" y="56" width="5" height="5" rx="1"/><rect x="164" y="64" width="5" height="5" rx="1"/><rect x="164" y="72" width="5" height="5" rx="1"/><rect x="164" y="98" width="5" height="5" rx="1"/><rect x="164" y="106" width="5" height="5" rx="1"/><rect x="164" y="114" width="5" height="5" rx="1"/><rect x="164" y="122" width="5" height="5" rx="1"/><rect x="164" y="130" width="5" height="5" rx="1"/><rect x="182" y="40" width="5" height="5" rx="1"/><rect x="182" y="48" width="5" height="5" rx="1"/><rect x="182" y="56" width="5" height="5" rx="1"/><rect x="182" y="64" width="5" height="5" rx="1"/><rect x="182" y="72" width="5" height="5" rx="1"/><rect x="182" y="98" width="5" height="5" rx="1"/><rect x="182" y="106" width="5" height="5" rx="1"/><rect x="182" y="114" width="5" height="5" rx="1"/><rect x="182" y="122" width="5" height="5" rx="1"/><rect x="182" y="130" width="5" height="5" rx="1"/><rect x="200" y="40" width="5" height="5" rx="1"/><rect x="200" y="48" width="5" height="5" rx="1"/><rect x="200" y="56" width="5" height="5" rx="1"/><rect x="200" y="64" width="5" height="5" rx="1"/><rect x="200" y="72" width="5" height="5" rx="1"/><rect x="200" y="98" width="5" height="5" rx="1"/><rect x="200" y="106" width="5" height="5" rx="1"/><rect x="200" y="114" width="5" height="5" rx="1"/><rect x="200" y="122" width="5" height="5" rx="1"/><rect x="200" y="130" width="5" height="5" rx="1"/><rect x="218" y="40" width="5" height="5" rx="1"/><rect x="218" y="48" width="5" height="5" rx="1"/><rect x="218" y="56" width="5" height="5" rx="1"/><rect x="218" y="64" width="5" height="5" rx="1"/><rect x="218" y="72" width="5" height="5" rx="1"/><rect x="218" y="98" width="5" height="5" rx="1"/><rect x="218" y="106" width="5" height="5" rx="1"/><rect x="218" y="114" width="5" height="5" rx="1"/><rect x="218" y="122" width="5" height="5" rx="1"/><rect x="218" y="130" width="5" height="5" rx="1"/><rect x="236" y="40" width="5" height="5" rx="1"/><rect x="236" y="48" width="5" height="5" rx="1"/><rect x="236" y="56" width="5" height="5" rx="1"/><rect x="236" y="64" width="5" height="5" rx="1"/><rect x="236" y="72" width="5" height="5" rx="1"/><rect x="236" y="98" width="5" height="5" rx="1"/><rect x="236" y="106" width="5" height="5" rx="1"/><rect x="236" y="114" width="5" height="5" rx="1"/><rect x="236" y="122" width="5" height="5" rx="1"/><rect x="236" y="130" width="5" height="5" rx="1"/><rect x="254" y="40" width="5" height="5" rx="1"/><rect x="254" y="48" width="5" height="5" rx="1"/><rect x="254" y="56" width="5" height="5" rx="1"/><rect x="254" y="64" width="5" height="5" rx="1"/><rect x="254" y="72" width="5" height="5" rx="1"/><rect x="254" y="98" width="5" height="5" rx="1"/><rect x="254" y="106" width="5" height="5" rx="1"/><rect x="254" y="114" width="5" height="5" rx="1"/><rect x="254" y="122" width="5" height="5" rx="1"/><rect x="254" y="130" width="5" height="5" rx="1"/><rect x="272" y="40" width="5" height="5" rx="1"/><rect x="272" y="48" width="5" height="5" rx="1"/><rect x="272" y="56" width="5" height="5" rx="1"/><rect x="272" y="64" width="5" height="5" rx="1"/><rect x="272" y="72" width="5" height="5" rx="1"/><rect x="272" y="98" width="5" height="5" rx="1"/><rect x="272" y="106" width="5" height="5" rx="1"/><rect x="272" y="114" width="5" height="5" rx="1"/><rect x="272" y="122" width="5" height="5" rx="1"/><rect x="272" y="130" width="5" height="5" rx="1"/><rect x="20" y="24" width="5" height="5" rx="1"/><rect x="20" y="140" width="5" height="5" rx="1"/><rect x="38" y="24" width="5" height="5" rx="1"/><rect x="38" y="140" width="5" height="5" rx="1"/><rect x="56" y="24" width="5" height="5" rx="1"/><rect x="56" y="140" width="5" height="5" rx="1"/><rect x="74" y="24" width="5" height="5" rx="1"/><rect x="74" y="140" width="5" height="5" rx="1"/><rect x="92" y="24" width="5" height="5" rx="1"/><rect x="92" y="140" width="5" height="5" rx="1"/><rect x="110" y="24" width="5" height="5" rx="1"/><rect x="110" y="140" width="5" height="5" rx="1"/><rect x="128" y="24" width="5" height="5" rx="1"/><rect x="128" y="140" width="5" height="5" rx="1"/><rect x="146" y="24" width="5" height="5" rx="1"/><rect x="146" y="140" width="5" height="5" rx="1"/><rect x="164" y="24" width="5" height="5" rx="1"/><rect x="164" y="140" width="5" height="5" rx="1"/><rect x="182" y="24" width="5" height="5" rx="1"/><rect x="182" y="140" width="5" height="5" rx="1"/><rect x="200" y="24" width="5" height="5" rx="1"/><rect x="200" y="140" width="5" height="5" rx="1"/><rect x="218" y="24" width="5" height="5" rx="1"/><rect x="218" y="140" width="5" height="5" rx="1"/><rect x="236" y="24" width="5" height="5" rx="1"/><rect x="236" y="140" width="5" height="5" rx="1"/><rect x="254" y="24" width="5" height="5" rx="1"/><rect x="254" y="140" width="5" height="5" rx="1"/><rect x="272" y="24" width="5" height="5" rx="1"/><rect x="272" y="140" width="5" height="5" rx="1"/></g>
+      </svg>
+      <div class="g-legend">
+        <div><i style="background:#bfe8cf"></i><p><b>Columns</b>: the 5 holes a–e in a column are joined. So are f–j.</p></div>
+        <div><i style="background:#e6dfcb"></i><p><b>Centre gap</b>: top and bottom halves are <b>not</b> joined.</p></div>
+        <div><i style="background:linear-gradient(90deg,#f9c8c8 50%,#c6d8f7 50%)"></i><p><b>Rails</b>: a whole long row is joined. Use + and − for power.</p></div>
+      </div>
+      <button id="btn-explain" class="demo-btn">💡 Show it on the board</button>
+    </div>
   </div>
 </div>
 <button id="explain-chip" style="display:none">💡 Breadboard guide is on · <b>Hide</b></button>
@@ -3200,6 +3255,7 @@
         const step = (e.deltaY < 0 ? 1 : -1) * (e.shiftKey ? 0.01 : 0.05);
         liveEdit(s => { const q = Circuit.find(s, id).props; q.wiper = clamp(Math.round((q.wiper + step) * 100) / 100, 0, 1); });
         if (selected === id) renderProps();
+        if (tip.style.display === 'block') { const w = Math.round(Circuit.find(state, id).props.wiper * 100); tip.innerHTML = tip.innerHTML.replace(/\(\d+%\)/, '(' + w + '%)'); }
         clearTimeout(knobWheelTimer); knobWheelTimer = setTimeout(endEdit, 400);
         return;
       }
@@ -3507,8 +3563,13 @@
     if (probeT) {
       const [id, k] = probeT.dataset.probe.split(':'), it = Circuit.find(state, id);
       tip.innerHTML = `<b>${PROBE_STYLE[k].label}</b> probe of ${id}${it.probes[k] ? ' on ' + it.probes[k] : ''} · drag to a point`; showTip();
-    } else if (T.closest && T.closest('[data-press]')) { tip.innerHTML = '<b>Hold</b> to press'; showTip(); }
-    else if (T.closest && T.closest('[data-knob]')) { tip.innerHTML = '<b>Drag</b> to turn the knob'; showTip(); }
+    } else if (T.closest && T.closest('[data-press]')) { tip.innerHTML = '<b>Hold</b> to press · drag to move'; showTip(); }
+    else if (T.closest && T.closest('[data-knob]')) {
+      const kit = Circuit.find(state, T.closest('[data-knob]').dataset.knob);
+      const w = kit ? Math.round(kit.props.wiper * 100) : 0;
+      tip.innerHTML = `🖱 <b>Scroll to turn the knob</b> (${w}%) · Shift for fine steps<br>Click for settings · drag to move`;
+      showTip();
+    }
     else if (itemT) {
       const it = Circuit.find(state, itemT.dataset.item);
       if (it) { tip.innerHTML = `<b>${it.id}</b> ${esc(PartTypes[it.type].valueText(it.props))} · click to change, drag to move`; showTip(); }
